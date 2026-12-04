@@ -6,7 +6,7 @@
 docker compose up --build
 ```
 
-http://localhost:5173 を開く。初回はイメージ取得と依存関係のインストールが必要。ソース変更はホットリロードされる。
+http://localhost:5174 を開く。初回はイメージ取得と依存関係のインストールが必要。ソース変更はホットリロードされる。
 
 ```sh
 docker compose exec web npm run lint
