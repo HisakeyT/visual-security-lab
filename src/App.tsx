@@ -55,7 +55,8 @@ export default function App() {
             {selected === 'authentication' ||
             selected === 'authorization' ||
             selected === 'brute' ||
-            selected === 'idor' ? (
+            selected === 'idor' ||
+            selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
               <Simulator key={selected} scenario={scenario} />
@@ -77,7 +78,7 @@ export default function App() {
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
                   <Chip
-                    label={`Lesson ${i + 1} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' || id === 'idor' ? '体験可能' : '準備中'}`}
+                    label={`Lesson ${i + 1} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' || id === 'idor' || id === 'sql' ? '体験可能' : '準備中'}`}
                     sx={{ alignSelf: 'flex-start' }}
                   />
                   <Typography variant="h6" component="h2">

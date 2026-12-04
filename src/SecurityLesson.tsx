@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-type Kind = 'authentication' | 'authorization' | 'brute' | 'idor';
+type Kind = 'authentication' | 'authorization' | 'brute' | 'idor' | 'sql';
 type Case = 'normal' | 'problem' | 'defended';
 
 const examples = {
@@ -156,6 +156,41 @@ const examples = {
       },
     },
   },
+  sql: {
+    intro:
+      'SQLインジェクションは、検索語などの入力がデータベースへの命令として扱われ、検索条件を変えてしまう問題です。架空の公開記事を検索して確かめます。',
+    question: '検索語をSQLの命令に連結すると、どのような記事が返るでしょうか。',
+    cause:
+      '問題の原因：サーバーが検索語をSQLにそのまま連結すると、入力が検索条件を変えてしまうためです。',
+    protection:
+      '防御：パラメータ化クエリを使い、SQLの命令と検索語を別々に渡します。入力全体を一つの値として扱い、検索条件を変えさせません。',
+    cases: {
+      normal: {
+        label: '正常：検索語「旅行」で公開記事を探す',
+        request: 'GET /articles?title=旅行',
+        check: '検索語「旅行」を検索条件の値として使用',
+        db: '公開記事のタイトル「旅行」と一致 → 1件取得',
+        response: '200 OK：公開記事「旅行」を1件表示',
+        detail: '指定したタイトルと一致する公開記事だけが見つかります。',
+      },
+      problem: {
+        label: '問題：特殊な検索語をSQLに連結する',
+        request: "GET /articles?title=〈' OR '1'='1〉（教材用の入力）",
+        check: "検索語をSQLに連結 → title = '' OR '1'='1' に変化",
+        db: 'OR 条件が常に真 → 公開記事3件を取得',
+        response: '200 OK：意図しない公開記事を含む3件を表示',
+        detail: '検索したタイトル以外の記事まで返ってしまいます。',
+      },
+      defended: {
+        label: '防御：同じ検索語を値として分離する',
+        request: "GET /articles?title=〈' OR '1'='1〉（教材用の入力）",
+        check: 'SQLは title = ? のまま。? は検索語を値として渡す場所',
+        db: '入力全体をタイトルとして検索 → 一致する公開記事は0件',
+        response: '200 OK：検索結果0件。ほかの記事は表示しない',
+        detail: '検索語が命令にならず、検索条件は変わりません。',
+      },
+    },
+  },
 } as const;
 
 export default function SecurityLesson({ kind }: { kind: Kind }) {
@@ -272,6 +307,27 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
         </Typography>
         <Typography sx={{ mt: 1 }}>{lesson.cause}</Typography>
         <Typography sx={{ mt: 1 }}>{lesson.protection}</Typography>
+        {kind === 'sql' && (
+          <Box component="details" sx={{ mt: 2 }}>
+            <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
+              補足：SQLと特殊な検索語の意味
+            </Typography>
+            <Stack spacing={1} sx={{ mt: 1, pl: 2 }}>
+              <Typography>
+                SQLは、データベースに「どのデータを探すか」を伝える命令です。通常は「タイトルが旅行の記事を探す」のように条件を指定します。
+              </Typography>
+              <Typography>
+                問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
+                &apos;&apos; OR
+                &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
+              </Typography>
+              <Typography>
+                防御の「?」は、あとから検索語を渡す場所です。SQLは「title =
+                ?」のまま変えず、入力全体を一つの値として渡します。ORも命令にならず、そのタイトルの記事がないため0件です。
+              </Typography>
+            </Stack>
+          </Box>
+        )}
       </Paper>
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Typography component="h2" variant="h6">
@@ -288,9 +344,9 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
       </Paper>
       <Button
         href={
-          kind === 'idor'
+          kind === 'sql'
             ? '?'
-            : `?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : 'idor'}`
+            : `?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : kind === 'brute' ? 'idor' : 'sql'}`
         }
         sx={{ alignSelf: 'flex-start' }}
       >
@@ -300,10 +356,12 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
             ? '次へ：ブルートフォースを学ぶ →'
             : kind === 'brute'
               ? '次へ：IDORを学ぶ →'
-              : '← レッスン一覧へ戻る'}
+              : kind === 'idor'
+                ? '次へ：SQLインジェクションを学ぶ →'
+                : '← レッスン一覧へ戻る'}
       </Button>
       <Typography variant="caption">
-        架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のメールアドレス、パスワード、セッションは教材用の文字列です。
+        架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のメールアドレス、パスワード、セッション、検索語は教材用の文字列です。
       </Typography>
     </Stack>
   );
