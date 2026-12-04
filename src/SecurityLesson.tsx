@@ -287,7 +287,11 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
         </Stack>
       </Paper>
       <Button
-        href={`?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : kind === 'brute' ? 'idor' : 'authentication'}`}
+        href={
+          kind === 'idor'
+            ? '?'
+            : `?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : 'idor'}`
+        }
         sx={{ alignSelf: 'flex-start' }}
       >
         {kind === 'authentication'
@@ -296,7 +300,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
             ? '次へ：ブルートフォースを学ぶ →'
             : kind === 'brute'
               ? '次へ：IDORを学ぶ →'
-              : '← 認証を見直す'}
+              : '← レッスン一覧へ戻る'}
       </Button>
       <Typography variant="caption">
         架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のメールアドレス、パスワード、セッションは教材用の文字列です。
