@@ -161,9 +161,9 @@ const examples = {
       'SQLインジェクションは、検索語などの入力がデータベースへの命令として扱われ、検索条件を変えてしまう問題です。架空の公開記事を検索して確かめます。',
     question: '検索語をSQLの命令に連結すると、どのような記事が返るでしょうか。',
     cause:
-      "問題の原因：サーバーが検索語をSQL（データベースへの命令）の文字列にそのまま連結したためです。先頭の ' がタイトルの文字列を閉じ、OR（または）が検索条件を追加します。'1'='1' は常に成り立つため、すべての記事が条件に一致します。",
+      '問題の原因：サーバーが検索語をSQLにそのまま連結すると、入力が検索条件を変えてしまうためです。',
     protection:
-      "防御：パラメータ化クエリを使い、SQLの命令 title = ? と検索語を別々にデータベースへ渡します。' や OR を含む入力全体が一つの検索語として扱われ、SQLの条件は変わりません。この文字列を削除するのではありません。",
+      '防御：パラメータ化クエリを使い、SQLの命令と検索語を別々に渡します。入力全体を一つの値として扱い、検索条件を変えさせません。',
     cases: {
       normal: {
         label: '正常：検索語「旅行」で公開記事を探す',
@@ -179,8 +179,7 @@ const examples = {
         check: "検索語をSQLに連結 → title = '' OR '1'='1' に変化",
         db: 'OR 条件が常に真 → 公開記事3件を取得',
         response: '200 OK：意図しない公開記事を含む3件を表示',
-        detail:
-          "SQLの title = '〈検索語〉' に入力を連結すると、先頭の ' でタイトルの文字列が終わります。続く OR '1'='1' は常に真なので、タイトルが違う記事も返ってしまいます。",
+        detail: '検索したタイトル以外の記事まで返ってしまいます。',
       },
       defended: {
         label: '防御：同じ検索語を値として分離する',
@@ -188,8 +187,7 @@ const examples = {
         check: 'SQLは title = ? のまま。検索語を ? に入れる値として渡す',
         db: '入力全体をタイトルとして検索 → 一致する公開記事は0件',
         response: '200 OK：検索結果0件。ほかの記事は表示しない',
-        detail:
-          "title = ? の ? に入力全体を一つの値として渡します。' は文字列を閉じず、OR '1'='1 も命令になりません。そのタイトルの記事がないため0件です。",
+        detail: '検索語が命令にならず、検索条件は変わりません。',
       },
     },
   },
@@ -309,6 +307,27 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
         </Typography>
         <Typography sx={{ mt: 1 }}>{lesson.cause}</Typography>
         <Typography sx={{ mt: 1 }}>{lesson.protection}</Typography>
+        {kind === 'sql' && (
+          <Box component="details" sx={{ mt: 2 }}>
+            <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
+              補足：SQLと特殊な検索語の意味
+            </Typography>
+            <Stack spacing={1} sx={{ mt: 1, pl: 2 }}>
+              <Typography>
+                SQLは、データベースに「どのデータを探すか」を伝える命令です。通常は「タイトルが旅行の記事を探す」のように条件を指定します。
+              </Typography>
+              <Typography>
+                問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
+                &apos;&apos; OR
+                &apos;1&apos;=&apos;1&apos;」に変わります。「OR」は「または」、「&apos;1&apos;=&apos;1&apos;」は常に成り立つ条件です。そのため、タイトルが違う記事も返ります。
+              </Typography>
+              <Typography>
+                防御では、SQLを「title =
+                ?」の形で固定し、入力全体を「?」に入れる一つの値として渡します。文字を削除するのではなく、命令として解釈させません。
+              </Typography>
+            </Stack>
+          </Box>
+        )}
       </Paper>
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Typography component="h2" variant="h6">
