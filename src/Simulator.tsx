@@ -46,7 +46,7 @@ function HttpSimulator({ scenario: s }: { scenario: HttpScenario }) {
           <FormControlLabel value="normal" control={<Radio />} label={s.choices[0]} />
           <FormControlLabel value="missing" control={<Radio />} label={s.choices[1]} />
         </RadioGroup>
-        <Button fullWidth variant="contained" onClick={() => setRan(true)}>
+        <Button fullWidth sx={{ minHeight: 48 }} variant="contained" onClick={() => setRan(true)}>
           通信を実行
         </Button>
       </Paper>
@@ -65,7 +65,16 @@ function HttpSimulator({ scenario: s }: { scenario: HttpScenario }) {
         >
           {(['ブラウザ', 'サーバー', 'データベース'] as const).map((node, i) => (
             <Box key={node} sx={{ display: 'contents' }}>
-              {i > 0 && <Typography aria-label="要求・検索の方向">→</Typography>}
+              {i > 0 && (
+                <Typography aria-label="要求・検索の方向">
+                  <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                    ↓
+                  </Box>
+                  <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                    →
+                  </Box>
+                </Typography>
+              )}
               <Paper
                 variant="outlined"
                 sx={{ p: 2, textAlign: 'center', flex: 1, width: { xs: '100%', sm: 'auto' } }}
