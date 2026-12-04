@@ -319,7 +319,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
               <Typography>
                 問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
                 &apos;&apos; OR
-                &apos;1&apos;=&apos;1&apos;」に変わります。「OR」は「または」、「&apos;1&apos;=&apos;1&apos;」は常に成り立つ条件です。そのため、タイトルが違う記事も返ります。
+                &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
               </Typography>
               <Typography>
                 防御では、SQLを「title =
