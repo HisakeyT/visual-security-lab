@@ -18,7 +18,7 @@ const lessons = [
   ['authentication', '認証', 'パスワード照合とログイン状態の作成'],
   ['authorization', '認可', 'ログイン後に操作の権限を確認する'],
   ['brute', 'ブルートフォース', 'パスワードの連続試行と回数制限'],
-  ['idor', '他人の情報へのアクセス', '所有者確認の重要性'],
+  ['idor', '他人の情報へのアクセス', 'データごとの所有者確認'],
   ['sql', 'SQLインジェクション', '入力と命令を区別する'],
 ];
 
@@ -54,7 +54,8 @@ export default function App() {
             </Typography>
             {selected === 'authentication' ||
             selected === 'authorization' ||
-            selected === 'brute' ? (
+            selected === 'brute' ||
+            selected === 'idor' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
               <Simulator key={selected} scenario={scenario} />
@@ -76,7 +77,7 @@ export default function App() {
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
                   <Chip
-                    label={`Lesson ${i + 1} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' ? '体験可能' : '準備中'}`}
+                    label={`Lesson ${i + 1} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' || id === 'idor' ? '体験可能' : '準備中'}`}
                     sx={{ alignSelf: 'flex-start' }}
                   />
                   <Typography variant="h6" component="h2">
