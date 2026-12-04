@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-type Kind = 'authentication' | 'authorization' | 'brute';
+type Kind = 'authentication' | 'authorization' | 'brute' | 'idor';
 type Case = 'normal' | 'problem' | 'defended';
 
 const examples = {
@@ -121,6 +121,41 @@ const examples = {
       },
     },
   },
+  idor: {
+    intro:
+      'IDORは、URLなどのIDを変えるだけで他人の情報を見られてしまう問題です。ログイン済みのaliceが、架空のプロフィールを取得します。',
+    question: '自分のID「1」を他人のID「2」に変えたとき、所有者を確認しないとどうなるでしょうか。',
+    cause:
+      '問題の原因：サーバーがログイン状態だけを確認し、要求されたプロフィールの所有者を確かめずに返したためです。IDを推測しにくくするだけでは防げません。',
+    protection:
+      '防御：サーバーが要求ごとにログイン中の利用者と対象データの所有者を照合します。一致しなければ、プロフィールの内容を返さずに拒否します。',
+    cases: {
+      normal: {
+        label: '正常：aliceが自分の情報（ID: 1）を見る',
+        request: 'GET /users/1  Cookie: session=alice',
+        check: 'ログイン中のaliceと所有者aliceが一致',
+        db: 'ID 1の所有者を確認し、aliceのプロフィールを取得',
+        response: '200 OK：alice / alice@example.testを表示',
+        detail: '自分が所有する情報を取得できました。',
+      },
+      problem: {
+        label: '問題：IDを2に変え、所有者確認を省く',
+        request: 'GET /users/2  Cookie: session=alice',
+        check: 'ログイン状態だけ確認 → 所有者確認を省略',
+        db: 'ID 2のbobのプロフィールを取得してしまう',
+        response: '200 OK：bob / bob@example.testが見えてしまう',
+        detail: 'aliceはログイン済みですが、bobの情報を見る権限はありません。',
+      },
+      defended: {
+        label: '防御：IDを2に変え、所有者確認で拒否',
+        request: 'GET /users/2  Cookie: session=alice',
+        check: 'ログイン中のaliceと所有者bobが不一致 → 拒否',
+        db: 'ID 2の所有者だけを確認。プロフィールの内容は取得しない',
+        response: '403 Forbidden：bobのプロフィールは表示しない',
+        detail: '403は、ログイン済みでも対象データへのアクセスが許されないことを表します。',
+      },
+    },
+  },
 } as const;
 
 export default function SecurityLesson({ kind }: { kind: Kind }) {
@@ -200,14 +235,18 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
                   ? 'データベースへのアクセスを遮断'
                   : ran && kind === 'brute' && selected === 'defended'
                     ? '最初の5回だけデータベースへアクセス'
-                    : 'サーバーとデータベースの通信'
+                    : ran && kind === 'idor' && selected === 'defended'
+                      ? '所有者だけを確認し、プロフィールは取得しない'
+                      : 'サーバーとデータベースの通信'
               }
             >
               {ran && kind === 'authorization' && selected === 'defended'
                 ? '× 遮断'
                 : ran && kind === 'brute' && selected === 'defended'
                   ? '⇄ 5回'
-                  : '⇄'}
+                  : ran && kind === 'idor' && selected === 'defended'
+                    ? '⇄ 所有者確認のみ'
+                    : '⇄'}
             </Typography>
             <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
               <Typography component="h3" variant="subtitle1">
@@ -248,17 +287,19 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
         </Stack>
       </Paper>
       <Button
-        href={`?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : 'authentication'}`}
+        href={`?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : kind === 'brute' ? 'idor' : 'authentication'}`}
         sx={{ alignSelf: 'flex-start' }}
       >
         {kind === 'authentication'
           ? '次へ：認可を学ぶ →'
           : kind === 'authorization'
             ? '次へ：ブルートフォースを学ぶ →'
-            : '← 認証を見直す'}
+            : kind === 'brute'
+              ? '次へ：IDORを学ぶ →'
+              : '← 認証を見直す'}
       </Button>
       <Typography variant="caption">
-        架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のパスワードとセッションは教材用の文字列です。
+        架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のメールアドレス、パスワード、セッションは教材用の文字列です。
       </Typography>
     </Stack>
   );
