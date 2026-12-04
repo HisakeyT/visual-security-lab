@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-type Kind = 'authentication' | 'authorization';
+type Kind = 'authentication' | 'authorization' | 'brute';
 type Case = 'normal' | 'problem' | 'defended';
 
 const examples = {
@@ -85,9 +85,45 @@ const examples = {
       },
     },
   },
+  brute: {
+    intro:
+      'ブルートフォースは、パスワードの候補を何度も試す攻撃です。架空の alice@example.test に対するログイン要求を、ブラウザ内で再現します。',
+    question: '誤ったパスワードを100回送ったとき、サーバーに回数制限がないとどうなるでしょうか。',
+    cause:
+      '問題の原因：サーバーが失敗回数を記録せず、同じアカウントへのログイン要求を毎回照合するためです。各回が401でも、100回の推測の機会を与えます。',
+    protection:
+      '防御：サーバーがアカウントごとの失敗回数を記録し、この例では5回失敗した後の要求を照合前に制限します。実際のサービスではIPアドレスなども考慮し、多要素認証（パスワード以外の確認）も組み合わせます。',
+    cases: {
+      normal: {
+        label: '正常：正しいパスワードで1回ログイン',
+        request: 'POST /login × 1回  メール: alice@example.test / パスワード: demo-correct',
+        check: '失敗回数 0 → パスワード一致',
+        db: 'alice の保存済みパスワード情報を1回取得',
+        response: '200 OK × 1回：セッションを発行',
+        detail: '1回の照合で本人確認に成功します。',
+      },
+      problem: {
+        label: '問題：誤ったパスワードを100回試す',
+        request: 'POST /login × 100回  メール: alice@example.test / 異なる候補100個',
+        check: '回数制限なし → 100回すべて照合',
+        db: 'alice の保存済みパスワード情報を100回取得',
+        response: '401 Unauthorized × 100回：セッションなし',
+        detail:
+          '今回は100個とも不一致ですが、推測を100回続けられます。401は本人確認の失敗を表します。',
+      },
+      defended: {
+        label: '防御：5回失敗したら残りを制限',
+        request: 'POST /login × 100回  メール: alice@example.test / 異なる候補100個',
+        check: '最初の5回は不一致 → 6回目から照合前に拒否',
+        db: '最初の5回だけ保存済み情報を取得。残り95回は照合しない',
+        response: '401 Unauthorized × 5回、429 Too Many Requests × 95回',
+        detail: '推測できたのは5回だけです。429は要求が多すぎるため制限したことを表します。',
+      },
+    },
+  },
 } as const;
 
-export default function IdentityLesson({ kind }: { kind: Kind }) {
+export default function SecurityLesson({ kind }: { kind: Kind }) {
   const [selected, setSelected] = useState<Case>('normal');
   const [ran, setRan] = useState(false);
   const lesson = examples[kind];
@@ -162,10 +198,16 @@ export default function IdentityLesson({ kind }: { kind: Kind }) {
               aria-label={
                 ran && kind === 'authorization' && selected === 'defended'
                   ? 'データベースへのアクセスを遮断'
-                  : 'サーバーとデータベースの通信'
+                  : ran && kind === 'brute' && selected === 'defended'
+                    ? '最初の5回だけデータベースへアクセス'
+                    : 'サーバーとデータベースの通信'
               }
             >
-              {ran && kind === 'authorization' && selected === 'defended' ? '× 遮断' : '⇄'}
+              {ran && kind === 'authorization' && selected === 'defended'
+                ? '× 遮断'
+                : ran && kind === 'brute' && selected === 'defended'
+                  ? '⇄ 5回'
+                  : '⇄'}
             </Typography>
             <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
               <Typography component="h3" variant="subtitle1">
@@ -206,10 +248,14 @@ export default function IdentityLesson({ kind }: { kind: Kind }) {
         </Stack>
       </Paper>
       <Button
-        href={`?lesson=${kind === 'authentication' ? 'authorization' : 'authentication'}`}
+        href={`?lesson=${kind === 'authentication' ? 'authorization' : kind === 'authorization' ? 'brute' : 'authentication'}`}
         sx={{ alignSelf: 'flex-start' }}
       >
-        {kind === 'authentication' ? '次へ：認可を学ぶ →' : '← 認証を見直す'}
+        {kind === 'authentication'
+          ? '次へ：認可を学ぶ →'
+          : kind === 'authorization'
+            ? '次へ：ブルートフォースを学ぶ →'
+            : '← 認証を見直す'}
       </Button>
       <Typography variant="caption">
         架空データによるブラウザ内シミュレーションです。実際のログインや通信は行いません。表示中のパスワードとセッションは教材用の文字列です。
