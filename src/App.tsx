@@ -1,11 +1,21 @@
-import { AppBar, Box, Button, Chip, Container, Paper, Stack, Toolbar, Typography } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Button,
+  Chip,
+  Container,
+  Paper,
+  Stack,
+  Toolbar,
+  Typography,
+} from '@mui/material';
 
 const lessons = [
   ['web', 'Web通信の基本', 'ブラウザとサーバーのやり取り'],
   ['auth', '認証と認可', '本人確認と権限確認の違い'],
   ['brute', 'ブルートフォース', '繰り返しのログイン試行'],
   ['idor', '他人の情報へのアクセス', '所有者確認の重要性'],
-  ['sql', 'SQLインジェクション', '入力と命令を区別する']
+  ['sql', 'SQLインジェクション', '入力と命令を区別する'],
 ];
 
 function selectedLessonFromUrl() {
@@ -51,10 +61,7 @@ export default function App() {
             {lessons.map(([id, title, description], i) => (
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
-                  <Chip
-                    label={`Lesson ${i + 1} · 準備中`}
-                    sx={{ alignSelf: 'flex-start' }}
-                  />
+                  <Chip label={`Lesson ${i + 1} · 準備中`} sx={{ alignSelf: 'flex-start' }} />
                   <Typography variant="h6" component="h2">
                     {title}
                   </Typography>
