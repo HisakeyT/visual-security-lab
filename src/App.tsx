@@ -1,16 +1,18 @@
-import { Container, Typography, Paper, Stack, Chip } from '@mui/material';
-
+import { AppBar, Toolbar, Container, Typography, Paper, Stack, Chip, Button, Box } from '@mui/material';
+import { useState } from 'react';
+const lessons = [
+  ['web','Web通信の基本','ブラウザとサーバーのやり取り'],
+  ['auth','認証と認可','本人確認と権限確認の違い'],
+  ['brute','ブルートフォース','繰り返しのログイン試行'],
+  ['idor','他人の情報へのアクセス','所有者確認の重要性'],
+  ['sql','SQLインジェクション','入力と命令を区別する']
+];
 export default function App() {
-  return (
-    <Container maxWidth="sm" sx={{ py: 8 }}>
-      <Paper variant="outlined" sx={{ p: 4 }}>
-        <Stack spacing={2} alignItems="flex-start">
-          <Chip label="開発環境セットアップ" color="primary" />
-          <Typography variant="h4" component="h1">Visual Security Lab</Typography>
-          <Typography>目で見て、操作して学ぶWebセキュリティ。</Typography>
-          <Typography color="text.secondary">React・TypeScript・MUI の初期画面です。</Typography>
-        </Stack>
-      </Paper>
-    </Container>
-  );
+  const [selected,setSelected] = useState<string | null>(null);
+  return <><AppBar position="static"><Toolbar><Typography component="div" variant="h6">Visual Security Lab</Typography></Toolbar></AppBar>
+  <Container maxWidth="md" sx={{py:4}}>
+  {selected ? <Stack spacing={2}><Button onClick={()=>setSelected(null)} sx={{alignSelf:'flex-start'}}>← レッスン一覧</Button><Typography variant="h4" component="h1">{lessons.find(l=>l[0]===selected)?.[1]}</Typography><Typography>このレッスンは準備中です。</Typography></Stack> :
+  <Stack spacing={3}><Box><Typography variant="h4" component="h1">目で見て学ぶWebセキュリティ</Typography><Typography sx={{mt:2}}>プログラミング不要。通信の仕組みと防御の効果を操作して学びましょう。</Typography></Box>
+  {lessons.map(([id,title,description],i)=><Paper key={id} variant="outlined" sx={{p:2}}><Stack spacing={1}><Chip label={`Lesson ${i+1} · 準備中`} sx={{alignSelf:'flex-start'}}/><Typography variant="h6" component="h2">{title}</Typography><Typography>{description}</Typography><Button onClick={()=>setSelected(id)} sx={{alignSelf:'flex-start'}}>詳細を見る</Button></Stack></Paper>)}</Stack>}
+  </Container></>;
 }
