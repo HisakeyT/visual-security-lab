@@ -184,7 +184,7 @@ const examples = {
       defended: {
         label: '防御：同じ検索語を値として分離する',
         request: "GET /articles?title=〈' OR '1'='1〉（教材用の入力）",
-        check: 'SQLは title = ? のまま。検索語を ? に入れる値として渡す',
+        check: 'SQLは title = ? のまま。? は検索語を値として渡す場所',
         db: '入力全体をタイトルとして検索 → 一致する公開記事は0件',
         response: '200 OK：検索結果0件。ほかの記事は表示しない',
         detail: '検索語が命令にならず、検索条件は変わりません。',
@@ -322,8 +322,8 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
                 &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
               </Typography>
               <Typography>
-                防御では、SQLを「title =
-                ?」の形で固定し、入力全体を「?」に入れる一つの値として渡します。文字を削除するのではなく、命令として解釈させません。
+                防御の「?」は、あとから検索語を渡す場所です。SQLは「title =
+                ?」のまま変えず、入力全体を一つの値として渡します。ORも命令にならず、そのタイトルの記事がないため0件です。
               </Typography>
             </Stack>
           </Box>
