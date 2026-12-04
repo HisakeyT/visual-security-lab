@@ -41,6 +41,13 @@ function HttpSimulator({ scenario: s }: { scenario: HttpScenario }) {
   const [ran, setRan] = useState(false);
   const missing = choice === 'missing';
   const result = missing ? s.missing : s.normal;
+  const nodeResults = !ran
+    ? ['待機中', '待機中', '待機中']
+    : [
+        '結果を受け取る',
+        missing ? '404を返す' : '200を返す',
+        missing ? '該当データなし' : 'ページのデータあり',
+      ];
 
   return (
     <Stack spacing={2}>
@@ -85,19 +92,7 @@ function HttpSimulator({ scenario: s }: { scenario: HttpScenario }) {
                 sx={{ p: 2, textAlign: 'center', flex: 1, width: { xs: '100%', sm: 'auto' } }}
               >
                 {node}
-                <Typography variant="body2">
-                  {!ran
-                    ? '待機中'
-                    : i === 2
-                      ? missing
-                        ? '該当データなし'
-                        : 'ページのデータあり'
-                      : i === 1
-                        ? missing
-                          ? '404を返す'
-                          : '200を返す'
-                        : '結果を受け取る'}
-                </Typography>
+                <Typography variant="body2">{nodeResults[i]}</Typography>
               </Paper>
             </Box>
           ))}
