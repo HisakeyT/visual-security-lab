@@ -10,7 +10,6 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import Simulator from './Simulator';
 import SecurityLesson from './SecurityLesson';
 import { scenarios } from './scenarios';
 
@@ -60,7 +59,7 @@ export default function App() {
             selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
-              <><WebMission /><Simulator key={selected} scenario={scenario} /></>
+              <WebMission key={selected} scenario={scenario} />
             ) : (
               <Typography>このレッスンは準備中です。</Typography>
             )}
