@@ -1,3 +1,4 @@
+import VisualMission from './VisualMission';
 import { useState } from 'react';
 import {
   Alert,
@@ -202,146 +203,157 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
   return (
     <Stack spacing={2}>
       <Typography>{lesson.intro}</Typography>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography component="h2" variant="h6">
-          1. 正常な通信から試す
-        </Typography>
-        <Typography sx={{ mt: 1 }}>{lesson.question}</Typography>
-        <RadioGroup
-          aria-label="試す状態"
-          value={selected}
-          onChange={(event) => {
-            setSelected(event.target.value as Case);
-            setRan(false);
-          }}
-        >
-          {(Object.keys(lesson.cases) as Case[]).map((key) => (
-            <FormControlLabel
-              key={key}
-              value={key}
-              control={<Radio />}
-              label={lesson.cases[key].label}
-            />
-          ))}
-        </RadioGroup>
-        <Button variant="contained" onClick={() => setRan(true)}>
-          通信を実行
-        </Button>
-      </Paper>
-
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography component="h2" variant="h6">
-          2. リクエストとサーバーの判定
-        </Typography>
-        <Stack spacing={1} sx={{ mt: 2 }}>
-          <Typography>
-            <strong>ブラウザ → サーバー：</strong>
-            {current.request}
-          </Typography>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 1,
-              alignItems: 'stretch',
-            }}
-          >
-            <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
-              <Typography component="h3" variant="subtitle1">
-                ブラウザ
-              </Typography>
-              <Typography variant="body2">
-                {ran ? '要求を送信し、応答を受信' : '実行待ち'}
-              </Typography>
-            </Paper>
-            <Typography sx={{ alignSelf: 'center' }} aria-label="ブラウザとサーバーの通信">
-              ⇄
-            </Typography>
-            <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
-              <Typography component="h3" variant="subtitle1">
-                サーバー
-              </Typography>
-              <Typography variant="body2">{ran ? current.check : '実行待ち'}</Typography>
-            </Paper>
-            <Typography
-              sx={{ alignSelf: 'center' }}
-              aria-label={
-                ran && kind === 'authorization' && selected === 'defended'
-                  ? 'データベースへのアクセスを遮断'
-                  : ran && kind === 'brute' && selected === 'defended'
-                    ? '最初の5回だけデータベースへアクセス'
-                    : ran && kind === 'idor' && selected === 'defended'
-                      ? '所有者だけを確認し、プロフィールは取得しない'
-                      : 'サーバーとデータベースの通信'
-              }
-            >
-              {ran && kind === 'authorization' && selected === 'defended'
-                ? '× 遮断'
-                : ran && kind === 'brute' && selected === 'defended'
-                  ? '⇄ 5回'
-                  : ran && kind === 'idor' && selected === 'defended'
-                    ? '⇄ 所有者確認のみ'
-                    : '⇄'}
-            </Typography>
-            <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
-              <Typography component="h3" variant="subtitle1">
-                データベース
-              </Typography>
-              <Typography variant="body2">{ran ? current.db : '実行待ち'}</Typography>
-            </Paper>
-          </Box>
-          <Typography aria-live="polite">
-            <strong>サーバー → ブラウザ：</strong>
-            {ran ? current.response : '実行すると応答を表示します。'}
-          </Typography>
-        </Stack>
-      </Paper>
-
-      {ran && (
-        <Alert severity={selected === 'problem' ? 'warning' : 'success'}>{current.detail}</Alert>
+      {kind === 'idor' && (
+        <VisualMission
+          kind={kind}
+          cases={lesson.cases}
+          question={lesson.question}
+          cause={lesson.cause}
+          protection={lesson.protection}
+        />
       )}
-
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography component="h2" variant="h6">
-          3. 原因と防御
-        </Typography>
-        <Typography sx={{ mt: 1 }}>{lesson.cause}</Typography>
-        <Typography sx={{ mt: 1 }}>{lesson.protection}</Typography>
-        {kind === 'sql' && (
-          <Box component="details" sx={{ mt: 2 }}>
-            <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-              補足：SQLと特殊な検索語の意味
+      {kind !== 'idor' && (
+        <>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography component="h2" variant="h6">
+              1. 正常な通信から試す
             </Typography>
-            <Stack spacing={1} sx={{ mt: 1, pl: 2 }}>
+            <Typography sx={{ mt: 1 }}>{lesson.question}</Typography>
+            <RadioGroup
+              aria-label="試す状態"
+              value={selected}
+              onChange={(event) => {
+                setSelected(event.target.value as Case);
+                setRan(false);
+              }}
+            >
+              {(Object.keys(lesson.cases) as Case[]).map((key) => (
+                <FormControlLabel
+                  key={key}
+                  value={key}
+                  control={<Radio />}
+                  label={lesson.cases[key].label}
+                />
+              ))}
+            </RadioGroup>
+            <Button variant="contained" onClick={() => setRan(true)}>
+              通信を実行
+            </Button>
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography component="h2" variant="h6">
+              2. リクエストとサーバーの判定
+            </Typography>
+            <Stack spacing={1} sx={{ mt: 2 }}>
               <Typography>
-                SQLは、データベースに「どのデータを探すか」を伝える命令です。通常は「タイトルが旅行の記事を探す」のように条件を指定します。
+                <strong>ブラウザ → サーバー：</strong>
+                {current.request}
               </Typography>
-              <Typography>
-                問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
-                &apos;&apos; OR
-                &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
-              </Typography>
-              <Typography>
-                防御の「?」は、あとから検索語を渡す場所です。SQLは「title =
-                ?」のまま変えず、入力全体を一つの値として渡します。ORも命令にならず、そのタイトルの記事がないため0件です。
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  gap: 1,
+                  alignItems: 'stretch',
+                }}
+              >
+                <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
+                  <Typography component="h3" variant="subtitle1">
+                    ブラウザ
+                  </Typography>
+                  <Typography variant="body2">
+                    {ran ? '要求を送信し、応答を受信' : '実行待ち'}
+                  </Typography>
+                </Paper>
+                <Typography sx={{ alignSelf: 'center' }} aria-label="ブラウザとサーバーの通信">
+                  ⇄
+                </Typography>
+                <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
+                  <Typography component="h3" variant="subtitle1">
+                    サーバー
+                  </Typography>
+                  <Typography variant="body2">{ran ? current.check : '実行待ち'}</Typography>
+                </Paper>
+                <Typography
+                  sx={{ alignSelf: 'center' }}
+                  aria-label={
+                    ran && kind === 'authorization' && selected === 'defended'
+                      ? 'データベースへのアクセスを遮断'
+                      : ran && kind === 'brute' && selected === 'defended'
+                        ? '最初の5回だけデータベースへアクセス'
+                        : 'サーバーとデータベースの通信'
+                  }
+                >
+                  {ran && kind === 'authorization' && selected === 'defended'
+                    ? '× 遮断'
+                    : ran && kind === 'brute' && selected === 'defended'
+                      ? '⇄ 5回'
+                      : '⇄'}
+                </Typography>
+                <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
+                  <Typography component="h3" variant="subtitle1">
+                    データベース
+                  </Typography>
+                  <Typography variant="body2">{ran ? current.db : '実行待ち'}</Typography>
+                </Paper>
+              </Box>
+              <Typography aria-live="polite">
+                <strong>サーバー → ブラウザ：</strong>
+                {ran ? current.response : '実行すると応答を表示します。'}
               </Typography>
             </Stack>
-          </Box>
-        )}
-      </Paper>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography component="h2" variant="h6">
-          4. 結果を比べる
-        </Typography>
-        <Stack spacing={1} sx={{ mt: 1 }}>
-          {(Object.keys(lesson.cases) as Case[]).map((key) => (
-            <Typography key={key}>
-              <strong>{lesson.cases[key].label}：</strong>
-              {lesson.cases[key].response}
+          </Paper>
+
+          {ran && (
+            <Alert severity={selected === 'problem' ? 'warning' : 'success'}>
+              {current.detail}
+            </Alert>
+          )}
+
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography component="h2" variant="h6">
+              3. 原因と防御
             </Typography>
-          ))}
-        </Stack>
-      </Paper>
+            <Typography sx={{ mt: 1 }}>{lesson.cause}</Typography>
+            <Typography sx={{ mt: 1 }}>{lesson.protection}</Typography>
+            {kind === 'sql' && (
+              <Box component="details" sx={{ mt: 2 }}>
+                <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
+                  補足：SQLと特殊な検索語の意味
+                </Typography>
+                <Stack spacing={1} sx={{ mt: 1, pl: 2 }}>
+                  <Typography>
+                    SQLは、データベースに「どのデータを探すか」を伝える命令です。通常は「タイトルが旅行の記事を探す」のように条件を指定します。
+                  </Typography>
+                  <Typography>
+                    問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
+                    &apos;&apos; OR
+                    &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
+                  </Typography>
+                  <Typography>
+                    防御の「?」は、あとから検索語を渡す場所です。SQLは「title =
+                    ?」のまま変えず、入力全体を一つの値として渡します。ORも命令にならず、そのタイトルの記事がないため0件です。
+                  </Typography>
+                </Stack>
+              </Box>
+            )}
+          </Paper>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography component="h2" variant="h6">
+              4. 結果を比べる
+            </Typography>
+            <Stack spacing={1} sx={{ mt: 1 }}>
+              {(Object.keys(lesson.cases) as Case[]).map((key) => (
+                <Typography key={key}>
+                  <strong>{lesson.cases[key].label}：</strong>
+                  {lesson.cases[key].response}
+                </Typography>
+              ))}
+            </Stack>
+          </Paper>
+        </>
+      )}
       <Button
         href={
           kind === 'sql'
