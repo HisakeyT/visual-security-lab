@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
 import Packet from './graphics/Packet';
@@ -48,6 +48,7 @@ const defenseLabels: Record<string, string> = {
   authorization: '権限確認',
   brute: '回数制限',
   idor: '所有者確認',
+  sql: 'パラメータ化',
 };
 
 function getNetworkStatus(stage: Stage | undefined, done: boolean) {
@@ -143,6 +144,18 @@ export default function VisualMission({
             <Typography>制限：{actual === 'defended' ? 95 : 0}回</Typography>
           </Stack>
         )}
+        {kind === 'sql' && index >= 1 && (
+          <Stack direction="row" flexWrap="wrap" gap={1}>
+            <Paper variant="outlined" sx={{ p: 1 }}>
+              SQL命令 {actual === 'problem' ? '＋入力（混在）' : 'title = ?'}
+            </Paper>
+            {actual !== 'problem' && (
+              <Paper variant="outlined" sx={{ p: 1 }}>
+                入力値（分離）
+              </Paper>
+            )}
+          </Stack>
+        )}
         <Typography variant="caption">青：正常 / 赤：問題 / 緑：対策済み（架空通信）</Typography>
       </Paper>
       <Paper sx={{ p: 2 }}>
@@ -217,6 +230,27 @@ export default function VisualMission({
       <Paper sx={{ p: 2 }}>
         <Typography>{cause}</Typography>
         <Typography sx={{ mt: 1 }}>{protection}</Typography>
+        {kind === 'sql' && (
+          <Box component="details" sx={{ mt: 2 }}>
+            <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
+              補足：SQLと特殊な検索語の意味
+            </Typography>
+            <Stack spacing={1} sx={{ mt: 1, pl: 2 }}>
+              <Typography>
+                SQLは、データベースに「どのデータを探すか」を伝える命令です。通常は「タイトルが旅行の記事を探す」のように条件を指定します。
+              </Typography>
+              <Typography>
+                問題の例では、入力の先頭の「&apos;」がタイトルの文字列を閉じ、条件が「title =
+                &apos;&apos; OR
+                &apos;1&apos;=&apos;1&apos;」に変わります。「&apos;1&apos;=&apos;1&apos;」は記事番号ではなく、どの記事でも成り立つ比較です。ORはどちらかが正しければよいので、タイトルが違う記事も返ります。
+              </Typography>
+              <Typography>
+                防御の「?」は、あとから検索語を渡す場所です。SQLは「title =
+                ?」のまま変えず、入力全体を一つの値として渡します。ORも命令にならず、そのタイトルの記事がないため0件です。
+              </Typography>
+            </Stack>
+          </Box>
+        )}
       </Paper>
       <Paper sx={{ p: 2 }}>
         <Typography variant="h6">結果を比べる</Typography>
