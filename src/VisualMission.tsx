@@ -37,7 +37,7 @@ export default function VisualMission({ cases, cause, protection, kind }: { case
       <Stack direction="row" flexWrap="wrap" gap={1}>
         <Button variant={mode==='normal'?'contained':'outlined'} onClick={()=>{setMode('normal');reset();}}>正常通信</Button>
         <Button variant={mode!=='normal'?'contained':'outlined'} onClick={()=>{setMode('problem');reset();}}>問題を再現</Button>
-        <Button variant={defense?'contained':'outlined'} onClick={()=>{setDefense(v=>!v);reset();}}>対策 {defense?'ON':'OFF'}</Button>
+        <Button variant={defense?'contained':'outlined'} onClick={()=>{setDefense(v=>!v);reset();}}>{kind==='authentication'?'パスワード照合':kind==='authorization'?'権限確認':'所有者確認'} {defense?'ON':'OFF'}</Button>
       </Stack>
       <Stack direction="row" flexWrap="wrap" gap={1}>
         <Button variant="contained" onClick={()=>{setRun(v=>v+1);setIndex(0);setPlaying(true);}}>実行 / 再実行</Button>
