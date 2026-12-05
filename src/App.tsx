@@ -11,7 +11,6 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import Simulator from './Simulator';
 import SecurityLesson from './SecurityLesson';
 import { scenarios } from './scenarios';
 
@@ -31,7 +30,7 @@ function selectedLessonFromUrl() {
 }
 
 export default function App() {
-  const completed = useProgress(s => s.completed);
+  const completed = useProgress((s) => s.completed);
   const selected = selectedLessonFromUrl();
   const selectedLesson = lessons.find(([id]) => id === selected);
   const scenario = selected ? scenarios[selected] : undefined;
@@ -62,7 +61,7 @@ export default function App() {
             selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
-              <><WebMission /><Simulator key={selected} scenario={scenario} /></>
+              <WebMission key={selected} scenario={scenario} />
             ) : (
               <Typography>このレッスンは準備中です。</Typography>
             )}
@@ -73,11 +72,11 @@ export default function App() {
               <Typography variant="h4" component="h1">
                 SECURITY OPERATIONS / ミッション一覧
               </Typography>
-              <Typography sx={{ mt: 2 }}>
-                新米エンジニアとして、サービスを守るミッションに挑戦しよう。
-              </Typography>
+              <Typography sx={{ mt: 2 }}>サービスを守るミッションに挑戦しよう。</Typography>
             </Box>
-            <Typography>進捗 {completed.length} / {lessons.length} · {completed.length * 100} XP</Typography>
+            <Typography>
+              進捗 {completed.length} / {lessons.length} · {completed.length * 100} XP
+            </Typography>
             {lessons.map(([id, title, description], i) => (
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
