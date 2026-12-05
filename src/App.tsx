@@ -1,3 +1,4 @@
+import WebMission from './WebMission';
 import {
   AppBar,
   Box,
@@ -59,7 +60,7 @@ export default function App() {
             selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
-              <Simulator key={selected} scenario={scenario} />
+              <><WebMission /><Simulator key={selected} scenario={scenario} /></>
             ) : (
               <Typography>このレッスンは準備中です。</Typography>
             )}
