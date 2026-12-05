@@ -1,8 +1,10 @@
+import { useProgress } from './progress';
 import { useState } from 'react';
 import { Button, Paper, Stack, Typography } from '@mui/material';
 import Network from './graphics/Network';
 import Packet from './graphics/Packet';
 export default function WebMission() {
+  const complete = useProgress(s => s.complete);
   const [missing,setMissing]=useState(false);
   const [stage,setStage]=useState(0);
   const [run,setRun]=useState(0);
@@ -17,6 +19,7 @@ export default function WebMission() {
       <Button onClick={()=>{setRun(v=>v+1);setStage(1);}}>通信開始</Button>
     </Stack>
     {stage>0&&<Typography>GET {missing?'/missing':'/public'}</Typography>}
+    {stage===3&&<Button onClick={()=>complete('web')}>学習完了を記録</Button>}
     {stage===3&&<Typography>{missing?'404：ページがない（攻撃ではありません）':'200：取得成功'}</Typography>}
   </Stack></Paper>;
 }
