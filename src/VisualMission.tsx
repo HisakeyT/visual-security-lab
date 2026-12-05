@@ -43,6 +43,11 @@ const networkStatuses: Record<Stage, string> = {
   databaseResponse: 'DB → サーバー：確認結果を返送中',
   response: 'サーバー → ブラウザ：応答を返送中',
 };
+const defenseLabels: Record<string, string> = {
+  authentication: 'パスワード照合',
+  authorization: '権限確認',
+  idor: '所有者確認',
+};
 
 function getNetworkStatus(stage: Stage | undefined, done: boolean) {
   if (done) return '応答完了';
@@ -70,7 +75,10 @@ export default function VisualMission({
   const [run, setRun] = useState(0);
   const reducedMotion = useReducedMotion();
   const actual = mode === 'normal' ? 'normal' : defense ? 'defended' : 'problem';
-  const events = simulate(cases[actual], kind === 'authorization' && actual === 'defended');
+  const events = simulate(cases[actual], {
+    skipDatabase: kind === 'authorization' && actual === 'defended',
+    checkAfterDatabase: kind === 'authentication',
+  });
   const event = events[index];
   const done = index >= events.length;
   const networkStatus = getNetworkStatus(event?.stage, done);
@@ -157,7 +165,7 @@ export default function VisualMission({
                 reset();
               }}
             >
-              対策 {defense ? 'ON' : 'OFF'}
+              {defenseLabels[kind] ?? '対策'} {defense ? 'ON' : 'OFF'}
             </Button>
           </Stack>
           <Stack direction="row" flexWrap="wrap" gap={1}>

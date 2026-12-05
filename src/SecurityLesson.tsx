@@ -23,7 +23,7 @@ const examples = {
     cause:
       '問題の原因：サーバーが保存済みのパスワード情報と照合せず、メールアドレスだけでログインを許可したためです。画面で入力を制限しても、サーバーが照合しなければ防げません。',
     protection:
-      '防御：サーバーでパスワードを照合し、一致した場合だけセッション（ログイン状態を表す情報）を発行します。実際のサービスではパスワードを平文で保存せず、安全な方法でハッシュ化して照合します。',
+      '防御：サーバーはまずDBから保存済みのパスワード情報を取得し、入力されたパスワードと照合します。不一致でも、この照合のためのDB通信は必要です。一致した場合だけセッション（ログイン状態を表す情報）を発行します。実際のサービスではパスワードを平文で保存せず、安全な方法でハッシュ化して照合します。',
     cases: {
       normal: {
         label: '正常：正しいパスワードでログイン',
@@ -47,7 +47,8 @@ const examples = {
         check: 'パスワードを照合 → 不一致',
         db: 'alice の保存済みパスワード情報を取得',
         response: '401 Unauthorized：ログイン失敗、セッションなし',
-        detail: '401 は本人確認に失敗したときの応答です。',
+        detail:
+          'DBから保存済み情報を取得して照合した結果、不一致でした。401 は本人確認に失敗したときの応答です。',
       },
     },
   },
@@ -203,7 +204,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
   return (
     <Stack spacing={2}>
       <Typography>{lesson.intro}</Typography>
-      {kind === 'idor' && (
+      {(kind === 'idor' || kind === 'authentication' || kind === 'authorization') && (
         <VisualMission
           kind={kind}
           cases={lesson.cases}
@@ -212,7 +213,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
           protection={lesson.protection}
         />
       )}
-      {kind !== 'idor' && (
+      {kind !== 'idor' && kind !== 'authentication' && kind !== 'authorization' && (
         <>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography component="h2" variant="h6">
@@ -278,18 +279,12 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
                 <Typography
                   sx={{ alignSelf: 'center' }}
                   aria-label={
-                    ran && kind === 'authorization' && selected === 'defended'
-                      ? 'データベースへのアクセスを遮断'
-                      : ran && kind === 'brute' && selected === 'defended'
-                        ? '最初の5回だけデータベースへアクセス'
-                        : 'サーバーとデータベースの通信'
+                    ran && kind === 'brute' && selected === 'defended'
+                      ? '最初の5回だけデータベースへアクセス'
+                      : 'サーバーとデータベースの通信'
                   }
                 >
-                  {ran && kind === 'authorization' && selected === 'defended'
-                    ? '× 遮断'
-                    : ran && kind === 'brute' && selected === 'defended'
-                      ? '⇄ 5回'
-                      : '⇄'}
+                  {ran && kind === 'brute' && selected === 'defended' ? '⇄ 5回' : '⇄'}
                 </Typography>
                 <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
                   <Typography component="h3" variant="subtitle1">
