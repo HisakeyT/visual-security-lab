@@ -3,6 +3,7 @@ import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
+import BruteBattle from './scenes/BruteBattle';
 import Packet from './graphics/Packet';
 import type { Point } from './graphics/Packet';
 import { simulate } from './engine';
@@ -96,12 +97,7 @@ export default function VisualMission({
     setIndex((i) => i + 1);
     if (index + 1 >= events.length) setPlaying(false);
   }
-  return (
-    <Stack
-      spacing={2}
-      sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
-    >
-      <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
+  const network = (
         <Network status={networkStatus}>
           {databaseStage && (
             <path
@@ -140,6 +136,21 @@ export default function VisualMission({
             />
           )}
         </Network>
+  );
+  return (
+    <Stack
+      spacing={2}
+      sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
+    >
+      <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
+        {kind === 'brute' ? (
+          <>
+            <BruteBattle mode={actual} stage={event?.stage} playing={playing} status={networkStatus} fallback={<Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>} />
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
+          </>
+        ) : network}
         {kind === 'brute' && index >= 1 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
