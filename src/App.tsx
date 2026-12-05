@@ -53,10 +53,10 @@ export default function App() {
               {selectedLesson[1]}
             </Typography>
             {selected === 'authentication' ||
-            selected === 'authorization' ||
-            selected === 'brute' ||
-            selected === 'idor' ||
-            selected === 'sql' ? (
+              selected === 'authorization' ||
+              selected === 'brute' ||
+              selected === 'idor' ||
+              selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
               <WebMission key={selected} scenario={scenario} />
@@ -71,7 +71,7 @@ export default function App() {
                 SECURITY OPERATIONS / ミッション一覧
               </Typography>
               <Typography sx={{ mt: 2 }}>
-                新米エンジニアとして、サービスを守るミッションに挑戦しよう。
+                サービスを守るミッションに挑戦しよう。
               </Typography>
             </Box>
             {lessons.map(([id, title, description], i) => (
