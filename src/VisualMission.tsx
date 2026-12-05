@@ -46,6 +46,7 @@ const networkStatuses: Record<Stage, string> = {
 const defenseLabels: Record<string, string> = {
   authentication: 'パスワード照合',
   authorization: '権限確認',
+  brute: '回数制限',
   idor: '所有者確認',
 };
 
@@ -133,6 +134,15 @@ export default function VisualMission({
             />
           )}
         </Network>
+        {kind === 'brute' && index >= 1 && (
+          <Stack direction="row" flexWrap="wrap" gap={2}>
+            <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
+            <Typography>
+              照合：{actual === 'normal' ? 1 : actual === 'defended' ? 5 : 100}回
+            </Typography>
+            <Typography>制限：{actual === 'defended' ? 95 : 0}回</Typography>
+          </Stack>
+        )}
         <Typography variant="caption">青：正常 / 赤：問題 / 緑：対策済み（架空通信）</Typography>
       </Paper>
       <Paper sx={{ p: 2 }}>

@@ -204,7 +204,10 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
   return (
     <Stack spacing={2}>
       <Typography>{lesson.intro}</Typography>
-      {(kind === 'idor' || kind === 'authentication' || kind === 'authorization') && (
+      {(kind === 'idor' ||
+        kind === 'authentication' ||
+        kind === 'authorization' ||
+        kind === 'brute') && (
         <VisualMission
           kind={kind}
           cases={lesson.cases}
@@ -213,7 +216,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
           protection={lesson.protection}
         />
       )}
-      {kind !== 'idor' && kind !== 'authentication' && kind !== 'authorization' && (
+      {kind === 'sql' && (
         <>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography component="h2" variant="h6">
@@ -276,15 +279,8 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
                   </Typography>
                   <Typography variant="body2">{ran ? current.check : '実行待ち'}</Typography>
                 </Paper>
-                <Typography
-                  sx={{ alignSelf: 'center' }}
-                  aria-label={
-                    ran && kind === 'brute' && selected === 'defended'
-                      ? '最初の5回だけデータベースへアクセス'
-                      : 'サーバーとデータベースの通信'
-                  }
-                >
-                  {ran && kind === 'brute' && selected === 'defended' ? '⇄ 5回' : '⇄'}
+                <Typography sx={{ alignSelf: 'center' }} aria-label="サーバーとデータベースの通信">
+                  ⇄
                 </Typography>
                 <Paper variant="outlined" sx={{ p: 2, flex: 1 }}>
                   <Typography component="h3" variant="subtitle1">
