@@ -1,3 +1,4 @@
+import { useProgress } from './progress';
 import { useState } from 'react';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import Network from './graphics/Network';
@@ -13,6 +14,7 @@ const routes: Record<Stage, [Point, Point]> = {
   response: [[180,180],[55,145]],
 };
 export default function VisualMission({ cases, cause, protection, kind }: { cases: Record<Mode, Example>; cause: string; protection: string; kind: string }) {
+  const complete = useProgress(s => s.complete);
   const [mode, setMode] = useState<Mode>('normal');
   const [defense, setDefense] = useState(false);
   const [index, setIndex] = useState(-1);
@@ -51,6 +53,7 @@ export default function VisualMission({ cases, cause, protection, kind }: { case
     <Paper sx={{p:2,overflowWrap:'anywhere'}}><Typography variant="h6">通信ログ</Typography>
       {events.slice(0,Math.min(index+1,events.length)).map((e,i)=><Typography key={i} variant="body2" sx={{fontFamily:'monospace',mt:1}}>{i+1}. {e.stage}: {e.text}</Typography>)}
     </Paper>
+    {done && actual==='defended' && <Button variant="contained" onClick={()=>complete(kind)}>ミッション達成を記録</Button>}
     {done && <Alert severity={actual==='problem'?'warning':'success'}>{cases[actual].detail}</Alert>}
     <Paper sx={{p:2}}><Typography>{cause}</Typography><Typography sx={{mt:1}}>{protection}</Typography></Paper>
   </Stack>;
