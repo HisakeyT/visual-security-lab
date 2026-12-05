@@ -97,8 +97,11 @@ export default function VisualMission({
     if (index + 1 >= events.length) setPlaying(false);
   }
   return (
-    <Stack spacing={2}>
-      <Paper sx={{ p: 2 }}>
+    <Stack
+      spacing={2}
+      sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
+    >
+      <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
         <Network status={networkStatus}>
           {databaseStage && (
             <path
