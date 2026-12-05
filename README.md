@@ -24,3 +24,7 @@ React / TypeScript / Vite / MUI / SVG・CSS。バックエンド・DB不要。Gi
 ## 開発方針
 
 Issue単位でブランチを作成し、PRでレビューする。1コミット1目的。初学者向けの平易な説明とアクセシビリティを重視する。
+
+## E2E・実画面教材
+
+`docker compose -f compose.e2e.yaml run --rm e2e` で実行。画像の更新手順は [実画面付き教材](docs/missions/README.md) を参照。実画像は取得後に掲載します。
