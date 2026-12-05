@@ -31,6 +31,7 @@ export default function VisualMission({ cases, cause, protection, kind }: { case
         {playing && event && <Packet key={run + ':' + index} from={routes[event.stage][0]} to={routes[event.stage][1]} color={color} onComplete={() => {setIndex(i => i+1); if(index+1 >= events.length) setPlaying(false);}} />}
       </Network>
       {kind==='brute' && index>=1 && <Stack direction="row" flexWrap="wrap" gap={2}><Typography>試行: {actual==='normal'?1:100}</Typography><Typography>照合: {actual==='normal'?1:actual==='defended'?5:100}</Typography><Typography>制限: {actual==='defended'?95:0}</Typography></Stack>}
+      {kind==='sql' && index>=1 && <Stack direction="row" flexWrap="wrap" gap={1}><Paper variant="outlined" sx={{p:1}}>SQL命令 {actual==='problem'?'＋入力（混在）':'title = ?'}</Paper>{actual!=='problem'&&<Paper variant="outlined" sx={{p:1}}>入力値（分離）</Paper>}</Stack>}
       <Typography variant="caption">青：正常 / 赤：問題 / 緑：対策済み（架空通信）</Typography>
     </Paper>
     <Paper sx={{p:2}}><Stack spacing={1}>
@@ -38,7 +39,7 @@ export default function VisualMission({ cases, cause, protection, kind }: { case
       <Stack direction="row" flexWrap="wrap" gap={1}>
         <Button variant={mode==='normal'?'contained':'outlined'} onClick={()=>{setMode('normal');reset();}}>正常通信</Button>
         <Button variant={mode!=='normal'?'contained':'outlined'} onClick={()=>{setMode('problem');reset();}}>問題を再現</Button>
-        <Button variant={defense?'contained':'outlined'} onClick={()=>{setDefense(v=>!v);reset();}}>{kind==='authentication'?'パスワード照合':kind==='authorization'?'権限確認':kind==='brute'?'回数制限':'所有者確認'} {defense?'ON':'OFF'}</Button>
+        <Button variant={defense?'contained':'outlined'} onClick={()=>{setDefense(v=>!v);reset();}}>{kind==='authentication'?'パスワード照合':kind==='authorization'?'権限確認':kind==='brute'?'回数制限':kind==='sql'?'パラメータ化':'所有者確認'} {defense?'ON':'OFF'}</Button>
       </Stack>
       <Stack direction="row" flexWrap="wrap" gap={1}>
         <Button variant="contained" onClick={()=>{setRun(v=>v+1);setIndex(0);setPlaying(true);}}>実行 / 再実行</Button>
