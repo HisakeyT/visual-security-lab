@@ -26,8 +26,8 @@ export default function VisualMission({ cases, cause, protection, kind }: { case
   const done = index >= events.length;
   const color = actual === 'problem' ? '#fb7185' : actual === 'defended' ? '#4ade80' : '#38bdf8';
   function reset() { setIndex(-1); setPlaying(false); }
-  return <Stack spacing={2}>
-    <Paper sx={{p:2}}>
+  return <Stack spacing={2} sx={{minWidth:0, '& button': {minHeight:44}, overflowWrap:'anywhere'}}>
+    <Paper sx={{p:{xs:1,sm:2},minWidth:0}}>
       <Network status={event?.stage === 'check' ? 'サーバーで判定中' : done ? '応答完了' : '通信シミュレーション'}>
         {event?.stage === 'check' && <circle cx="180" cy="130" r="38" fill="none" stroke={color} strokeWidth="3" />}
         {playing && event && <Packet key={run + ':' + index} from={routes[event.stage][0]} to={routes[event.stage][1]} color={color} onComplete={() => {setIndex(i => i+1); if(index+1 >= events.length) setPlaying(false);}} />}
