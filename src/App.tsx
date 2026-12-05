@@ -43,7 +43,7 @@ export default function App() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="md" sx={{ py: 4 }}>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
         {selectedLesson ? (
           <Stack spacing={2}>
             <Button href="?" sx={{ alignSelf: 'flex-start' }}>
@@ -68,17 +68,17 @@ export default function App() {
           <Stack spacing={3}>
             <Box>
               <Typography variant="h4" component="h1">
-                目で見て学ぶWebセキュリティ
+                SECURITY OPERATIONS / ミッション一覧
               </Typography>
               <Typography sx={{ mt: 2 }}>
-                HTTPリクエストとサーバー側の判定を、通信図と操作で確かめましょう。
+                新米エンジニアとして、サービスを守るミッションに挑戦しよう。
               </Typography>
             </Box>
             {lessons.map(([id, title, description], i) => (
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
                   <Chip
-                    label={`Lesson ${i + 1} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' || id === 'idor' || id === 'sql' ? '体験可能' : '準備中'}`}
+                    label={`MISSION ${String(i + 1).padStart(2, '0')} · ${scenarios[id] || id === 'authentication' || id === 'authorization' || id === 'brute' || id === 'idor' || id === 'sql' ? '体験可能' : '準備中'}`}
                     sx={{ alignSelf: 'flex-start' }}
                   />
                   <Typography variant="h6" component="h2">
@@ -86,7 +86,7 @@ export default function App() {
                   </Typography>
                   <Typography>{description}</Typography>
                   <Button href={`?lesson=${id}`} sx={{ alignSelf: 'flex-start' }}>
-                    詳細を見る
+                    ミッション開始
                   </Button>
                 </Stack>
               </Paper>
