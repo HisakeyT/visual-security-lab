@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useProgress } from './progress';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import Network from './graphics/Network';
 import Packet from './graphics/Packet';
@@ -33,6 +34,7 @@ const statuses = [
 ];
 
 export default function WebMission({ scenario }: { scenario: Scenario }) {
+  const complete = useProgress((state) => state.complete);
   const [missing, setMissing] = useState(false);
   const [stage, setStage] = useState(0);
   const [run, setRun] = useState(0);
@@ -103,6 +105,11 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
         <Alert severity={missing ? 'info' : 'success'}>
           {missing ? scenario.missing : scenario.normal}
         </Alert>
+      )}
+      {stage > 4 && (
+        <Button variant="contained" onClick={() => complete('web')}>
+          学習完了を記録
+        </Button>
       )}
       <Paper sx={{ p: 2 }}>
         <Typography variant="h6">結果の意味</Typography>

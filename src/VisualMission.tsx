@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
@@ -70,6 +71,7 @@ export default function VisualMission({
   protection: string;
   kind: string;
 }) {
+  const complete = useProgress((state) => state.complete);
   const [mode, setMode] = useState<Mode>('normal');
   const [defense, setDefense] = useState(false);
   const [index, setIndex] = useState(-1);
@@ -226,6 +228,11 @@ export default function VisualMission({
         <Alert severity={actual === 'problem' ? 'warning' : 'success'}>
           {cases[actual].detail}
         </Alert>
+      )}
+      {done && actual === 'defended' && (
+        <Button variant="contained" onClick={() => complete(kind)}>
+          ミッション達成を記録
+        </Button>
       )}
       <Paper sx={{ p: 2 }}>
         <Typography>{cause}</Typography>

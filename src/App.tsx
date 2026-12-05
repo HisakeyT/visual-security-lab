@@ -1,3 +1,4 @@
+import { useProgress } from './progress';
 import WebMission from './WebMission';
 import {
   AppBar,
@@ -29,6 +30,7 @@ function selectedLessonFromUrl() {
 }
 
 export default function App() {
+  const completed = useProgress((s) => s.completed);
   const selected = selectedLessonFromUrl();
   const selectedLesson = lessons.find(([id]) => id === selected);
   const scenario = selected ? scenarios[selected] : undefined;
@@ -53,10 +55,10 @@ export default function App() {
               {selectedLesson[1]}
             </Typography>
             {selected === 'authentication' ||
-              selected === 'authorization' ||
-              selected === 'brute' ||
-              selected === 'idor' ||
-              selected === 'sql' ? (
+            selected === 'authorization' ||
+            selected === 'brute' ||
+            selected === 'idor' ||
+            selected === 'sql' ? (
               <SecurityLesson key={selected} kind={selected} />
             ) : scenario ? (
               <WebMission key={selected} scenario={scenario} />
@@ -70,10 +72,11 @@ export default function App() {
               <Typography variant="h4" component="h1">
                 SECURITY OPERATIONS / ミッション一覧
               </Typography>
-              <Typography sx={{ mt: 2 }}>
-                サービスを守るミッションに挑戦しよう。
-              </Typography>
+              <Typography sx={{ mt: 2 }}>サービスを守るミッションに挑戦しよう。</Typography>
             </Box>
+            <Typography>
+              進捗 {completed.length} / {lessons.length} · {completed.length * 100} XP
+            </Typography>
             {lessons.map(([id, title, description], i) => (
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
@@ -85,6 +88,7 @@ export default function App() {
                     {title}
                   </Typography>
                   <Typography>{description}</Typography>
+                  {completed.includes(id) && <Chip label="達成済み" color="success" />}
                   <Button href={`?lesson=${id}`} sx={{ alignSelf: 'flex-start' }}>
                     ミッション開始
                   </Button>
