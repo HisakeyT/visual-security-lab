@@ -10,7 +10,8 @@
     "format": "prettier --write src vite.config.ts eslint.config.js",
     "format:check": "prettier --check src vite.config.ts eslint.config.js",
     "preview": "vite preview",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "e2e:docs": "node e2e/helpers/export-screenshots.mjs"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
