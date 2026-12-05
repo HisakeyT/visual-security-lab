@@ -203,7 +203,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
   return (
     <Stack spacing={2}>
       <Typography>{lesson.intro}</Typography>
-      {(kind === 'idor' || kind === 'authentication' || kind === 'authorization') && <VisualMission kind={kind} cases={lesson.cases} cause={lesson.cause} protection={lesson.protection} />}
+      {(kind === 'idor' || kind === 'authentication' || kind === 'authorization' || kind === 'brute') && <VisualMission kind={kind} cases={lesson.cases} cause={lesson.cause} protection={lesson.protection} />}
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Typography component="h2" variant="h6">
           1. 正常な通信から試す
