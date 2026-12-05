@@ -1,3 +1,4 @@
+import { useProgress } from './progress';
 import WebMission from './WebMission';
 import {
   AppBar,
@@ -30,6 +31,7 @@ function selectedLessonFromUrl() {
 }
 
 export default function App() {
+  const completed = useProgress(s => s.completed);
   const selected = selectedLessonFromUrl();
   const selectedLesson = lessons.find(([id]) => id === selected);
   const scenario = selected ? scenarios[selected] : undefined;
@@ -75,6 +77,7 @@ export default function App() {
                 新米エンジニアとして、サービスを守るミッションに挑戦しよう。
               </Typography>
             </Box>
+            <Typography>進捗 {completed.length} / {lessons.length} · {completed.length * 100} XP</Typography>
             {lessons.map(([id, title, description], i) => (
               <Paper key={id} variant="outlined" sx={{ p: 2 }}>
                 <Stack spacing={1}>
@@ -86,6 +89,7 @@ export default function App() {
                     {title}
                   </Typography>
                   <Typography>{description}</Typography>
+                  {completed.includes(id) && <Chip label="達成済み" color="success" />}
                   <Button href={`?lesson=${id}`} sx={{ alignSelf: 'flex-start' }}>
                     ミッション開始
                   </Button>
