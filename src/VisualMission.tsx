@@ -76,7 +76,10 @@ export default function VisualMission({
   const [run, setRun] = useState(0);
   const reducedMotion = useReducedMotion();
   const actual = mode === 'normal' ? 'normal' : defense ? 'defended' : 'problem';
-  const events = simulate(cases[actual], kind === 'authorization' && actual === 'defended');
+  const events = simulate(cases[actual], {
+    skipDatabase: kind === 'authorization' && actual === 'defended',
+    checkAfterDatabase: kind === 'authentication',
+  });
   const event = events[index];
   const done = index >= events.length;
   const networkStatus = getNetworkStatus(event?.stage, done);
