@@ -9,6 +9,6 @@ export async function runMission(page: Page, mode: 'normal' | 'problem' | 'defen
   if ((await defense.textContent())?.includes('ON') !== (mode === 'defended')) await defense.click();
   await page.getByRole('button', { name: '実行 / 再実行' }).click();
   await expect(page.getByRole('img', { name: '応答完了' })).toBeVisible();
-  const log = page.getByText(/^\d+\. response:/);
+  const log = page.getByRole('heading', { name: '通信ログ' }).locator('..');
   await expect(log).toContainText(expected);
 }
