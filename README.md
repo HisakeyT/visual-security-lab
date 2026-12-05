@@ -15,7 +15,15 @@ Web開発を学び始めた人向けに、HTTPリクエスト、サーバー側�
 
 ## 技術構成
 
-React / TypeScript / Vite / MUI / SVG・CSS。バックエンド・DB不要。GitHub Pagesでの公開を予定。
+React / TypeScript / Vite / MUI / SVG・CSS。バックエンド・DB不要。GitHub Pagesではビルド済みの静的ファイルを配信します。
+
+## 公開
+
+`main` への更新時に GitHub Actions が lint・ビルドを実行し、成功した静的ファイルを GitHub Pages へ公開します。PR では lint・ビルドのみ実行します。公開元は **Settings → Pages → Build and deployment → Source: GitHub Actions** に設定済みです。
+
+公開URL: https://hisakeyt.github.io/visual-security-lab/
+
+公開後の操作と通信確認は [動作確認チェックリスト](docs/qa.md) を参照してください。
 
 ## 安全性
 
