@@ -3,6 +3,7 @@ import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
+import BruteBattle from './scenes/BruteBattle';
 import Packet from './graphics/Packet';
 import type { Point } from './graphics/Packet';
 import { simulate } from './engine';
@@ -96,50 +97,70 @@ export default function VisualMission({
     setIndex((i) => i + 1);
     if (index + 1 >= events.length) setPlaying(false);
   }
+  const network = (
+    <Network status={networkStatus}>
+      {databaseStage && (
+        <path
+          d="M180 180 L305 145"
+          fill="none"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+      )}
+      {event?.stage === 'check' && !playing && (
+        <circle cx="180" cy="130" r="38" fill="none" stroke={color} strokeWidth="3" />
+      )}
+      {event?.stage === 'check' && playing && (
+        <motion.circle
+          key={run + ':' + index}
+          cx="180"
+          cy="130"
+          fill="none"
+          stroke={color}
+          strokeWidth="3"
+          initial={{ r: 12, opacity: 0.4 }}
+          animate={{ r: 38, opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0 : 0.8 }}
+          onAnimationComplete={advance}
+        />
+      )}
+      {playing && event && event.stage !== 'check' && (
+        <Packet
+          key={run + ':' + index}
+          from={routes[event.stage][0]}
+          to={routes[event.stage][1]}
+          color={color}
+          onComplete={advance}
+        />
+      )}
+    </Network>
+  );
   return (
     <Stack
       spacing={2}
       sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
     >
       <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
-        <Network status={networkStatus}>
-          {databaseStage && (
-            <path
-              d="M180 180 L305 145"
-              fill="none"
-              stroke={color}
-              strokeWidth="4"
-              strokeLinecap="round"
-              opacity="0.8"
+        {kind === 'brute' ? (
+          <>
+            <BruteBattle
+              mode={actual}
+              stage={event?.stage}
+              playing={playing}
+              status={networkStatus}
+              fallback={
+                <Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>
+              }
             />
-          )}
-          {event?.stage === 'check' && !playing && (
-            <circle cx="180" cy="130" r="38" fill="none" stroke={color} strokeWidth="3" />
-          )}
-          {event?.stage === 'check' && playing && (
-            <motion.circle
-              key={run + ':' + index}
-              cx="180"
-              cy="130"
-              fill="none"
-              stroke={color}
-              strokeWidth="3"
-              initial={{ r: 12, opacity: 0.4 }}
-              animate={{ r: 38, opacity: 1 }}
-              transition={{ duration: reducedMotion ? 0 : 0.8 }}
-              onAnimationComplete={advance}
-            />
-          )}
-          {playing && event && event.stage !== 'check' && (
-            <Packet
-              key={run + ':' + index}
-              from={routes[event.stage][0]}
-              to={routes[event.stage][1]}
-              color={color}
-              onComplete={advance}
-            />
-          )}
-        </Network>
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
+          </>
+        ) : (
+          network
+        )}
         {kind === 'brute' && index >= 1 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>

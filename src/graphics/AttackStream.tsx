@@ -23,7 +23,11 @@ export default function AttackStream({
       const p = (time.current * 0.7 + i / count) % 1;
       const lane = (i % 5) - 2;
       const end = blocked && i >= 5 ? -1.8 : 2;
-      dummy.current.position.set(-5 + (end + 5) * p, 0.65 + Math.sin(p * Math.PI) * 0.45, lane * (1 - p) * 0.9);
+      dummy.current.position.set(
+        -5 + (end + 5) * p,
+        0.65 + Math.sin(p * Math.PI) * 0.45,
+        lane * (1 - p) * 0.9,
+      );
       dummy.current.scale.set(0.25, 0.08, 0.08);
       dummy.current.updateMatrix();
       mesh.current.setMatrixAt(i, dummy.current.matrix);
