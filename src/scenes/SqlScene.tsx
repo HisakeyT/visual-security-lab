@@ -22,6 +22,17 @@ export default function SqlScene({
       style={{ width: '100%', display: 'block', background: '#091426', borderRadius: 12 }}
     >
       <g fill="#e2e8f0" fontSize="13" textAnchor="middle">
+        {[80, 180].map((y) => (
+          <g key={y}>
+            <path d={`M35 ${y + 30} H255 l15 10 H50 Z`} fill="#39516a" />
+            <path d={`M50 ${y + 40} H270 v10 H50 Z`} fill="#17283d" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <path key={i} d={`M${55 + i * 25} ${y + 32} l12 8`} stroke="#7890a5" />
+            ))}
+          </g>
+        ))}
+        <path d="M265 85 l20 -14 h115 l-20 14 Z" fill="#47647e" />
+        <path d="M380 85 l20 -14 v100 l-20 14 Z" fill="#15283d" />
         <rect x="25" y="45" width="180" height="70" rx="8" fill="#17466a" />
         <text x="115" y="72">
           SQL 命令
@@ -70,6 +81,24 @@ export default function SqlScene({
                 : '一致なし：0件'
             : '命令と値の境界を確認'}
         </text>
+        {stage === 'database' && !done && (
+          <motion.g
+            initial={{ x: 0 }}
+            animate={{ x: 95 }}
+            transition={{ duration: reduced ? 0 : 0.65 }}
+          >
+            <rect x="160" y="118" width="32" height="15" rx="3" fill="#38bdf8" />
+            <rect
+              x="160"
+              y={mode === 'problem' ? 118 : 218}
+              width="32"
+              height="15"
+              rx="3"
+              fill="#fbbf24"
+              opacity="0.85"
+            />
+          </motion.g>
+        )}
         {stage && !done && (
           <motion.circle
             key={stage}

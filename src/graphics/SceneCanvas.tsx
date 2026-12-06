@@ -29,12 +29,12 @@ export default function SceneCanvas({
       <Box
         role="img"
         aria-label={status}
-        sx={{ height: { xs: 230, sm: 280 }, maxWidth: 560, mx: 'auto', bgcolor: '#070d1b' }}
+        sx={{ height: { xs: 250, sm: 360 }, maxWidth: 800, mx: 'auto', bgcolor: '#070d1b' }}
       >
         <Canvas
           shadows
           dpr={[1, 1.5]}
-          camera={{ position: [9, 7, 11], fov: 42 }}
+          camera={{ position: [8, 7, 10], fov: 38 }}
           fallback={fallback}
         >
           <color attach="background" args={['#070d1b']} />

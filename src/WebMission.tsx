@@ -1,31 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProgress } from './progress';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
-import Network from './graphics/Network';
 import WebDelivery from './scenes/WebDelivery';
-import { Box } from '@mui/material';
-import Packet from './graphics/Packet';
-import type { Point } from './graphics/Packet';
+import { useReducedMotion } from 'motion/react';
 import type { Scenario } from './Simulator';
 
-const routes: Record<number, [Point, Point]> = {
-  1: [
-    [55, 145],
-    [180, 180],
-  ],
-  2: [
-    [180, 180],
-    [305, 145],
-  ],
-  3: [
-    [305, 145],
-    [180, 180],
-  ],
-  4: [
-    [180, 180],
-    [55, 145],
-  ],
-};
 const statuses = [
   '待機中',
   '要求を送信中',
@@ -40,6 +19,15 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
   const [missing, setMissing] = useState(false);
   const [stage, setStage] = useState(0);
   const [run, setRun] = useState(0);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (stage < 1 || stage > 4) return;
+    const timer = window.setTimeout(
+      () => setStage((current) => current + 1),
+      reducedMotion ? 0 : 800,
+    );
+    return () => window.clearTimeout(timer);
+  }, [stage, run, reducedMotion]);
   const steps = [
     `ブラウザ → サーバー：GET ${missing ? '/missing' : '/public'}`,
     `サーバー → DB：${missing ? '存在しないページを探す' : '公開ページを探す'}`,
@@ -58,19 +46,6 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
       <Typography>{scenario.intro}</Typography>
       <Paper sx={{ p: 2 }}>
         <WebDelivery stage={stage} missing={missing} status={status} />
-        <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-        <Network status={status}>
-          {stage > 0 && stage <= 4 && (
-            <Packet
-              key={`${run}:${stage}`}
-              from={routes[stage][0]}
-              to={routes[stage][1]}
-              color="#38bdf8"
-              onComplete={() => setStage((current) => current + 1)}
-            />
-          )}
-        </Network>
-        </Box>
         <Typography variant="caption">青い点は架空の通信を表します。</Typography>
       </Paper>
       <Paper sx={{ p: 2 }}>

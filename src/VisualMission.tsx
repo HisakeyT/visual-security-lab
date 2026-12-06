@@ -3,6 +3,7 @@ import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
+import FacilityScene from './scenes/FacilityScene';
 import AuthorizationScene from './scenes/AuthorizationScene';
 import AuthenticationScene from './scenes/AuthenticationScene';
 import SqlScene from './scenes/SqlScene';
@@ -102,7 +103,13 @@ export default function VisualMission({
     if (index + 1 >= events.length) setPlaying(false);
   }
   useEffect(() => {
-    if (kind !== 'brute' || !playing || index < 0 || index >= events.length) return;
+    if (
+      !['brute', 'idor', 'authentication', 'authorization', 'sql'].includes(kind) ||
+      !playing ||
+      index < 0 ||
+      index >= events.length
+    )
+      return;
     const timer = window.setTimeout(
       () => {
         const next = index + 1;
@@ -186,37 +193,37 @@ export default function VisualMission({
               現在：{networkStatus}
             </Typography>
           </>
-        ) : kind === 'idor' ? (
-          <>
-            <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-              {network}
-            </Box>
-          </>
+        ) : ['idor', 'authentication', 'authorization'].includes(kind) ? (
+          <FacilityScene
+            kind={kind}
+            mode={actual}
+            stage={event?.stage}
+            done={done}
+            playing={playing}
+            status={networkStatus}
+            result={cases[actual].response}
+            fallback={
+              kind === 'idor' ? (
+                <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
+              ) : kind === 'authentication' ? (
+                <AuthenticationScene
+                  mode={actual}
+                  stage={event?.stage}
+                  done={done}
+                  status={networkStatus}
+                />
+              ) : (
+                <AuthorizationScene
+                  mode={actual}
+                  stage={event?.stage}
+                  done={done}
+                  status={networkStatus}
+                />
+              )
+            }
+          />
         ) : kind === 'sql' ? (
-          <>
-            <SqlScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-              {network}
-            </Box>
-          </>
-        ) : kind === 'authentication' ? (
-          <>
-            <AuthenticationScene
-              mode={actual}
-              stage={event?.stage}
-              done={done}
-              status={networkStatus}
-            />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-              {network}
-            </Box>
-          </>
-        ) : kind === 'authorization' ? (
-          <>
-            <AuthorizationScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
-          </>
+          <SqlScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
         ) : (
           network
         )}
