@@ -195,12 +195,21 @@ export default function VisualMission({
         ) : kind === 'sql' ? (
           <>
             <SqlScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
           </>
         ) : kind === 'authentication' ? (
           <>
-            <AuthenticationScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
+            <AuthenticationScene
+              mode={actual}
+              stage={event?.stage}
+              done={done}
+              status={networkStatus}
+            />
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
           </>
         ) : (
           network
