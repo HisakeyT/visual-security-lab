@@ -1,6 +1,5 @@
 import { Component, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
 import { Box } from '@mui/material';
 
 class SceneBoundary extends Component<
@@ -39,7 +38,6 @@ export default function SceneCanvas({
           <ambientLight intensity={0.65} />
           <directionalLight position={[5, 9, 4]} intensity={2.4} castShadow />
           <pointLight position={[-5, 3, -3]} color="#38bdf8" intensity={35} />
-          <OrbitControls enablePan={false} minDistance={7} maxDistance={20} maxPolarAngle={1.4} />
           {children}
         </Canvas>
       </Box>
