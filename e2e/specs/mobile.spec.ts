@@ -8,3 +8,11 @@ test('モバイルでIDORを操作', async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await capture(page, info, '06-mobile');
 });
+
+test('モバイルでブルートフォースの通信経路を確認', async ({ page }, info) => {
+  await openMission(page, 'brute');
+  await expect(page.getByText('ブラウザ → 認証サーバー → DB')).toBeVisible();
+  await runMission(page, 'defended', '429 Too Many Requests × 95回');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await capture(page, info, '07-brute-mobile');
+});
