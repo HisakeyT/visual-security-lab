@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { Box, Stack, Typography } from '@mui/material';
 import { useReducedMotion } from 'motion/react';
 import type { Group } from 'three';
 import type { Mode, Stage } from '../engine';
@@ -55,32 +55,6 @@ function Block({
   );
 }
 
-function Label({
-  position,
-  children,
-}: {
-  position: [number, number, number];
-  children: ReactNode;
-}) {
-  return (
-    <Html
-      position={position}
-      center
-      style={{
-        pointerEvents: 'none',
-        whiteSpace: 'nowrap',
-        color: '#e2e8f0',
-        background: '#101b2e',
-        padding: '3px 6px',
-        borderRadius: 4,
-        fontSize: 12,
-      }}
-    >
-      {children}
-    </Html>
-  );
-}
-
 export default function FacilityScene({
   kind,
   mode,
@@ -103,13 +77,9 @@ export default function FacilityScene({
         {kind === 'idor' ? (
           <>
             <Block position={[-3, 0.6, 1]} size={[1.3, 1.2, 1.2]} />
-            <Label position={[-3, 1.7, 1]}>alice / ID 1</Label>
             <Block position={[-0.8, 0.7, 1]} size={[1, 1.4, 1]} />
-            <Label position={[-0.8, 1.9, 1]}>
-              {mode === 'problem' ? '所有者確認なし' : '所有者確認'}
-            </Label>
             {[0, 1].map((i) => (
-              <group key={i} position={[2, 0, i * 2.6 - 1.3]}>
+              <group key={i} position={[1 + i * 2.7, 0, -0.7]}>
                 <Block
                   position={[0, 1, 0]}
                   size={[1.8, 2, 2]}
@@ -133,14 +103,6 @@ export default function FacilityScene({
                     <meshStandardMaterial color="#cbd5e1" />
                   </mesh>
                 </Moving>
-                <Label position={[0, 2.4, 0]}>
-                  ID {i + 1} / {i === 0 ? 'alice' : 'bob'}
-                </Label>
-                {allowed && i === target && (
-                  <Label position={[1.5, 0.8, 0]}>
-                    {mode === 'problem' ? '情報漏洩' : '本人の情報'}
-                  </Label>
-                )}
               </group>
             ))}
             <Moving
@@ -148,7 +110,7 @@ export default function FacilityScene({
                 stage === 'request'
                   ? [-2, 0.4, 1]
                   : stage === 'database' || stage === 'databaseResponse'
-                    ? [1, 0.4, target * 2.6 - 1.3]
+                    ? [1 + target * 2.7, 0.4, -0.7]
                     : [-0.8, 0.4, 1]
               }
               playing={playing}
@@ -159,9 +121,6 @@ export default function FacilityScene({
         ) : kind === 'authentication' ? (
           <>
             <Block position={[-3, 0.6, 0]} size={[1.4, 1.2, 1.4]} />
-            <Label position={[-3, 1.8, 0]}>
-              {mode === 'normal' ? '正しいパスワード' : '誤ったパスワード'}
-            </Label>
             {[-1.2, 1.2].map((z) => (
               <Block key={z} position={[0, 1.4, z]} size={[0.5, 2.8, 0.45]} />
             ))}
@@ -169,7 +128,6 @@ export default function FacilityScene({
             <Moving target={[0, allowed ? 3.6 : 1.25, 0]} playing={playing}>
               <Block position={[0, 0, 0]} size={[0.18, 2.4, 2]} color={color} />
             </Moving>
-            <Label position={[0, 3.4, 0]}>{mode === 'problem' ? '照合省略' : '本人確認'}</Label>
             <Moving
               target={[allowed ? 2 : stage === 'request' ? -1.5 : -0.7, 0.7, 0]}
               playing={playing}
@@ -177,19 +135,16 @@ export default function FacilityScene({
               <Block position={[0, 0, 0]} size={[0.65, 0.12, 0.9]} color="#fbbf24" />
             </Moving>
             <Block position={[3, 0.45, 0]} size={[1.6, 0.9, 1.6]} />
-            <Label position={[3, 1.5, 0]}>{allowed ? 'セッション発行' : '未発行'}</Label>
           </>
         ) : (
           <>
             {[0, 1, 2].map((i) => (
-              <group key={i} position={[1, i * 1.25, 0]}>
+              <group key={i} position={[1, i * 1.4, 0]}>
                 <Block
                   position={[0, 0.1, 0]}
                   size={[4, 0.2, 3.4]}
                   color={i === 2 ? '#71354b' : '#29435c'}
                 />
-                <Block position={[0, 0.6, -1.5]} size={[4, 1, 0.2]} />
-                <Label position={[0, 0.65, 0]}>{['1F 公開', '2F 本人', '3F 管理者'][i]}</Label>
               </group>
             ))}
             <Block position={[-2, 1.8, -0.8]} size={[0.12, 3.6, 0.12]} />
@@ -198,17 +153,44 @@ export default function FacilityScene({
               playing={playing}
             >
               <Block position={[0, 0, 0]} size={[1, 0.85, 1.1]} color={color} />
-              <Label position={[0, 0.7, 0]}>alice</Label>
             </Moving>
-            <Label position={[-3, 0.3, 1.5]}>
-              {mode === 'problem' ? '権限確認なし' : '権限確認あり'}
-            </Label>
           </>
         )}
       </SceneCanvas>
-      <div aria-live="polite" style={{ textAlign: 'center', padding: 8, color }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1}
+        sx={{ maxWidth: 800, mx: 'auto', mt: 1 }}
+      >
+        {(kind === 'idor'
+          ? [
+              '利用者：alice（ID 1）',
+              `サーバー：${mode === 'problem' ? '所有者確認なし' : '所有者確認'}`,
+              '金庫：左 ID 1 alice / 右 ID 2 bob',
+            ]
+          : kind === 'authentication'
+            ? [
+                `入力：${mode === 'normal' ? '正しい' : '誤った'}パスワード`,
+                `ゲート：${mode === 'problem' ? '照合省略' : '本人確認'}`,
+                `セッション：${allowed ? '発行' : '未発行'}`,
+              ]
+            : [
+                '利用者：alice（一般ユーザー）',
+                `判定：${mode === 'problem' ? '権限確認なし' : '権限確認あり'}`,
+                `到達先：${allowed ? (mode === 'problem' ? '3F 管理者' : '2F 本人') : '1F 公開'}`,
+              ]
+        ).map((label) => (
+          <Box key={label} sx={{ flex: 1, px: 1.5, py: 1, bgcolor: '#101b2e', borderRadius: 1 }}>
+            <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.4 }}>{label}</Typography>
+          </Box>
+        ))}
+      </Stack>
+      <Typography
+        aria-live="polite"
+        sx={{ textAlign: 'center', p: 1, color, fontSize: '1rem', fontWeight: 600 }}
+      >
         {resolved ? result : status}
-      </div>
+      </Typography>
     </div>
   );
 }

@@ -76,7 +76,7 @@ export default function WebDelivery({
                     : '200 OK'}
         </text>
         <text x="260" y="225" fill="#94a3b8">
-          404はページが見つからないという応答です
+          {stage > 4 ? 'サーバー → ブラウザ：応答完了' : status}
         </text>
       </g>
     </svg>
