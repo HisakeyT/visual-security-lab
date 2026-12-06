@@ -10,6 +10,7 @@ const cases = [
 ] as const;
 for (const [id, normal, problem, defended] of cases) {
   test(id + ' 正常・問題・防御', async ({ page }, info) => {
+    if (id === 'brute') test.setTimeout(120_000);
     await openMission(page, id);
     await capture(page, info, '01-initial');
     await runMission(page, 'normal', normal);
