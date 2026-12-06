@@ -3,6 +3,7 @@ import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
+import AuthorizationScene from './scenes/AuthorizationScene';
 import AuthenticationScene from './scenes/AuthenticationScene';
 import SqlScene from './scenes/SqlScene';
 import IdorScene from './scenes/IdorScene';
@@ -210,6 +211,11 @@ export default function VisualMission({
             <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
               {network}
             </Box>
+          </>
+        ) : kind === 'authorization' ? (
+          <>
+            <AuthorizationScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
           </>
         ) : (
           network
