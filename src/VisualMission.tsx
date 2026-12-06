@@ -152,10 +152,21 @@ export default function VisualMission({
   );
   return (
     <Stack
-      spacing={2}
+      spacing={1}
       sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
     >
-      <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
+      <Paper
+        sx={{
+          p: 1,
+          minWidth: 0,
+          '& > svg': {
+            display: 'block',
+            maxWidth: 560,
+            maxHeight: 'min(38vh, 320px)',
+            mx: 'auto',
+          },
+        }}
+      >
         {kind === 'brute' ? (
           <>
             <BruteBattle
@@ -168,12 +179,6 @@ export default function VisualMission({
               }
             />
             <Typography sx={{ mt: 1, fontWeight: 'bold' }}>ブラウザ → 認証サーバー → DB</Typography>
-            <Typography variant="body2">
-              DBには保存済みのパスワード情報があります。防御時も要求はサーバーに届き、6回目以降はDBへ進みません。
-            </Typography>
-            <Typography variant="body2">
-              光点は繰り返す要求の代表表示です。正確な回数は下の数値と通信ログに示します。
-            </Typography>
             <Typography variant="body2" aria-live="polite">
               現在：{networkStatus}
             </Typography>
@@ -181,7 +186,9 @@ export default function VisualMission({
         ) : kind === 'idor' ? (
           <>
             <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
           </>
         ) : (
           network
@@ -209,7 +216,7 @@ export default function VisualMission({
         )}
         <Typography variant="caption">青：正常 / 赤：問題 / 緑：対策済み（架空通信）</Typography>
       </Paper>
-      <Paper sx={{ p: 2 }}>
+      <Paper sx={{ p: 1.5 }}>
         <Stack spacing={1}>
           <Typography variant="h6">ミッション操作</Typography>
           <Typography>{question}</Typography>
@@ -265,6 +272,16 @@ export default function VisualMission({
           </Stack>
         </Stack>
       </Paper>
+      {kind === 'brute' && (
+        <Paper sx={{ p: 1.5 }}>
+          <Typography variant="body2">
+            DBには保存済みのパスワード情報があります。防御時も要求はサーバーに届き、6回目以降はDBへ進みません。
+          </Typography>
+          <Typography variant="body2">
+            光点は繰り返す要求の代表表示です。正確な回数は上の数値と下の通信ログに示します。
+          </Typography>
+        </Paper>
+      )}
       <Paper sx={{ p: 2, overflowWrap: 'anywhere' }}>
         <Typography variant="h6">通信ログ</Typography>
         {events.slice(0, Math.min(index + 1, events.length)).map((e, i) => (

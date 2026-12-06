@@ -26,7 +26,11 @@ export default function SceneCanvas({
 }) {
   return (
     <SceneBoundary fallback={fallback}>
-      <Box role="img" aria-label={status} sx={{ height: { xs: 320, sm: 480 }, bgcolor: '#070d1b' }}>
+      <Box
+        role="img"
+        aria-label={status}
+        sx={{ height: { xs: 230, sm: 280 }, maxWidth: 560, mx: 'auto', bgcolor: '#070d1b' }}
+      >
         <Canvas
           shadows
           dpr={[1, 1.5]}
