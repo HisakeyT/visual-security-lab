@@ -45,9 +45,12 @@ export default function App() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 4 }, overflowWrap: 'anywhere' }}>
+      <Container
+        maxWidth="lg"
+        sx={{ py: selectedLesson ? { xs: 1, sm: 2 } : { xs: 2, sm: 4 }, overflowWrap: 'anywhere' }}
+      >
         {selectedLesson ? (
-          <Stack spacing={2}>
+          <Stack spacing={1}>
             <Button href="?" sx={{ alignSelf: 'flex-start' }}>
               ← レッスン一覧
             </Button>

@@ -187,7 +187,7 @@ export default function SecurityLesson({ kind }: { kind: Kind }) {
   const lesson = examples[kind];
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={1}>
       <Typography>{lesson.intro}</Typography>
       <VisualMission
         kind={kind}
