@@ -98,44 +98,44 @@ export default function VisualMission({
     if (index + 1 >= events.length) setPlaying(false);
   }
   const network = (
-        <Network status={networkStatus}>
-          {databaseStage && (
-            <path
-              d="M180 180 L305 145"
-              fill="none"
-              stroke={color}
-              strokeWidth="4"
-              strokeLinecap="round"
-              opacity="0.8"
-            />
-          )}
-          {event?.stage === 'check' && !playing && (
-            <circle cx="180" cy="130" r="38" fill="none" stroke={color} strokeWidth="3" />
-          )}
-          {event?.stage === 'check' && playing && (
-            <motion.circle
-              key={run + ':' + index}
-              cx="180"
-              cy="130"
-              fill="none"
-              stroke={color}
-              strokeWidth="3"
-              initial={{ r: 12, opacity: 0.4 }}
-              animate={{ r: 38, opacity: 1 }}
-              transition={{ duration: reducedMotion ? 0 : 0.8 }}
-              onAnimationComplete={advance}
-            />
-          )}
-          {playing && event && event.stage !== 'check' && (
-            <Packet
-              key={run + ':' + index}
-              from={routes[event.stage][0]}
-              to={routes[event.stage][1]}
-              color={color}
-              onComplete={advance}
-            />
-          )}
-        </Network>
+    <Network status={networkStatus}>
+      {databaseStage && (
+        <path
+          d="M180 180 L305 145"
+          fill="none"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+      )}
+      {event?.stage === 'check' && !playing && (
+        <circle cx="180" cy="130" r="38" fill="none" stroke={color} strokeWidth="3" />
+      )}
+      {event?.stage === 'check' && playing && (
+        <motion.circle
+          key={run + ':' + index}
+          cx="180"
+          cy="130"
+          fill="none"
+          stroke={color}
+          strokeWidth="3"
+          initial={{ r: 12, opacity: 0.4 }}
+          animate={{ r: 38, opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0 : 0.8 }}
+          onAnimationComplete={advance}
+        />
+      )}
+      {playing && event && event.stage !== 'check' && (
+        <Packet
+          key={run + ':' + index}
+          from={routes[event.stage][0]}
+          to={routes[event.stage][1]}
+          color={color}
+          onComplete={advance}
+        />
+      )}
+    </Network>
   );
   return (
     <Stack
@@ -145,12 +145,22 @@ export default function VisualMission({
       <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
         {kind === 'brute' ? (
           <>
-            <BruteBattle mode={actual} stage={event?.stage} playing={playing} status={networkStatus} fallback={<Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>} />
+            <BruteBattle
+              mode={actual}
+              stage={event?.stage}
+              playing={playing}
+              status={networkStatus}
+              fallback={
+                <Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>
+              }
+            />
             <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
               {network}
             </Box>
           </>
-        ) : network}
+        ) : (
+          network
+        )}
         {kind === 'brute' && index >= 1 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
