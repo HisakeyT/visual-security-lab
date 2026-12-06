@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useProgress } from './progress';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import Network from './graphics/Network';
+import WebDelivery from './scenes/WebDelivery';
+import { Box } from '@mui/material';
 import Packet from './graphics/Packet';
 import type { Point } from './graphics/Packet';
 import type { Scenario } from './Simulator';
@@ -55,6 +57,8 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
     <Stack spacing={2}>
       <Typography>{scenario.intro}</Typography>
       <Paper sx={{ p: 2 }}>
+        <WebDelivery stage={stage} missing={missing} status={status} />
+        <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
         <Network status={status}>
           {stage > 0 && stage <= 4 && (
             <Packet
@@ -66,6 +70,7 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
             />
           )}
         </Network>
+        </Box>
         <Typography variant="caption">青い点は架空の通信を表します。</Typography>
       </Paper>
       <Paper sx={{ p: 2 }}>
