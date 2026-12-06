@@ -59,20 +59,29 @@ export default function WebMission({ scenario }: { scenario: Scenario }) {
       <Paper sx={{ p: 2 }}>
         <WebDelivery stage={stage} missing={missing} status={status} />
         <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-        <Network status={status}>
-          <g fill="#183b55" stroke="#38bdf8" strokeWidth="0.7">
-            {[55,180,305].map((x,i)=><g key={x}><path d={`M${x-38} 190 l38 -18 38 18 -38 18 Z`} fill="#25465d"/><path d={`M${x-38} 190 v8 l38 18 v-8 Z`} fill="#14283d"/><path d={`M${x+38} 190 v8 l-38 18 v-8 Z`} fill="#20374c"/><text x={x} y="204" fill="#e2e8f0" stroke="none" fontSize="8" textAnchor="middle">{["CLIENT","API","DATA"][i]}</text></g>)}
-          </g>
-          {stage > 0 && stage <= 4 && (
-            <Packet
-              key={`${run}:${stage}`}
-              from={routes[stage][0]}
-              to={routes[stage][1]}
-              color="#38bdf8"
-              onComplete={() => setStage((current) => current + 1)}
-            />
-          )}
-        </Network>
+          <Network status={status}>
+            <g fill="#183b55" stroke="#38bdf8" strokeWidth="0.7">
+              {[55, 180, 305].map((x, i) => (
+                <g key={x}>
+                  <path d={`M${x - 38} 190 l38 -18 38 18 -38 18 Z`} fill="#25465d" />
+                  <path d={`M${x - 38} 190 v8 l38 18 v-8 Z`} fill="#14283d" />
+                  <path d={`M${x + 38} 190 v8 l-38 18 v-8 Z`} fill="#20374c" />
+                  <text x={x} y="204" fill="#e2e8f0" stroke="none" fontSize="8" textAnchor="middle">
+                    {['CLIENT', 'API', 'DATA'][i]}
+                  </text>
+                </g>
+              ))}
+            </g>
+            {stage > 0 && stage <= 4 && (
+              <Packet
+                key={`${run}:${stage}`}
+                from={routes[stage][0]}
+                to={routes[stage][1]}
+                color="#38bdf8"
+                onComplete={() => setStage((current) => current + 1)}
+              />
+            )}
+          </Network>
         </Box>
         <Typography variant="caption">青い点は架空の通信を表します。</Typography>
       </Paper>
