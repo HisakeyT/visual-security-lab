@@ -72,7 +72,14 @@ export default function BruteBattle({
         <group position={[-1.8, 1.2, 0]}>
           <mesh>
             <boxGeometry args={[0.12, 2.4, 5]} />
-            <meshStandardMaterial color="#34d399" emissive="#34d399" emissiveIntensity={0.8} transparent opacity={0.23} depthWrite={false} />
+            <meshStandardMaterial
+              color="#34d399"
+              emissive="#34d399"
+              emissiveIntensity={0.8}
+              transparent
+              opacity={0.23}
+              depthWrite={false}
+            />
           </mesh>
           {[-2.5, 2.5].map((z) => (
             <mesh key={z} position={[0, 0, z]}>
@@ -86,7 +93,12 @@ export default function BruteBattle({
         </group>
       )}
       {stage === 'request' && (
-        <AttackStream count={mode === 'normal' ? 1 : 100} blocked={defended} active={active} color={color} />
+        <AttackStream
+          count={mode === 'normal' ? 1 : 100}
+          blocked={defended}
+          active={active}
+          color={color}
+        />
       )}
       {stage === 'check' && (
         <mesh position={[defended ? -1.8 : 2, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
