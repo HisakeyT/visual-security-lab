@@ -154,14 +154,27 @@ export default function VisualMission({
                 <Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>
               }
             />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+            <Typography sx={{ mt: 1, fontWeight: 'bold' }}>ブラウザ → 認証サーバー → DB</Typography>
+            <Typography variant="body2">
+              DBには保存済みのパスワード情報があります。防御時も要求はサーバーに届き、6回目以降はDBへ進みません。
+            </Typography>
+            <Typography variant="body2">
+              光点は繰り返す要求の代表表示です。正確な回数は下の数値と通信ログに示します。
+            </Typography>
+            <Typography variant="body2" aria-live="polite">
+              現在：{networkStatus}
+            </Typography>
+            <Box
+              sx={{ width: '1px', height: '1px', overflow: 'hidden', position: 'absolute' }}
+              aria-hidden="true"
+            >
               {network}
             </Box>
           </>
         ) : (
           network
         )}
-        {kind === 'brute' && index >= 1 && (
+        {kind === 'brute' && index >= 0 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
             <Typography>
