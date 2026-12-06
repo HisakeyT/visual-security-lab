@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
@@ -97,6 +97,18 @@ export default function VisualMission({
     setIndex((i) => i + 1);
     if (index + 1 >= events.length) setPlaying(false);
   }
+  useEffect(() => {
+    if (kind !== 'brute' || !playing || index < 0 || index >= events.length) return;
+    const timer = window.setTimeout(
+      () => {
+        const next = index + 1;
+        setIndex(next);
+        if (next >= events.length) setPlaying(false);
+      },
+      reducedMotion ? 0 : 800,
+    );
+    return () => window.clearTimeout(timer);
+  }, [kind, playing, index, events.length, reducedMotion, run]);
   const network = (
     <Network status={networkStatus}>
       {databaseStage && (
@@ -164,12 +176,6 @@ export default function VisualMission({
             <Typography variant="body2" aria-live="polite">
               現在：{networkStatus}
             </Typography>
-            <Box
-              sx={{ width: '1px', height: '1px', overflow: 'hidden', position: 'absolute' }}
-              aria-hidden="true"
-            >
-              {network}
-            </Box>
           </>
         ) : (
           network
