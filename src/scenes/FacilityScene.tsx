@@ -18,7 +18,7 @@ function Moving({ target, children, playing }: { target: [number, number, number
     const t = reduced || !playing ? 1 : 1 - Math.exp(-dt * 7);
     p.set(p.x + (target[0] - p.x) * t, p.y + (target[1] - p.y) * t, p.z + (target[2] - p.z) * t);
   });
-  return <group ref={ref} position={target}>{children}</group>;
+  return <group ref={ref}>{children}</group>;
 }
 
 function Block({ position, size, color = '#29435c' }: { position: [number, number, number]; size: [number, number, number]; color?: string }) {
