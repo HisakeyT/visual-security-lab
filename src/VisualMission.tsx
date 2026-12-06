@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
@@ -99,6 +99,18 @@ export default function VisualMission({
     setIndex((i) => i + 1);
     if (index + 1 >= events.length) setPlaying(false);
   }
+  useEffect(() => {
+    if (kind !== 'brute' || !playing || index < 0 || index >= events.length) return;
+    const timer = window.setTimeout(
+      () => {
+        const next = index + 1;
+        setIndex(next);
+        if (next >= events.length) setPlaying(false);
+      },
+      reducedMotion ? 0 : 800,
+    );
+    return () => window.clearTimeout(timer);
+  }, [kind, playing, index, events.length, reducedMotion, run]);
   const network = (
     <Network status={networkStatus}>
       {databaseStage && (
@@ -141,10 +153,21 @@ export default function VisualMission({
   );
   return (
     <Stack
-      spacing={2}
+      spacing={1}
       sx={{ minWidth: 0, '& button': { minHeight: 44 }, overflowWrap: 'anywhere' }}
     >
-      <Paper sx={{ p: { xs: 1, sm: 2 }, minWidth: 0 }}>
+      <Paper
+        sx={{
+          p: 1,
+          minWidth: 0,
+          '& > svg': {
+            display: 'block',
+            maxWidth: 560,
+            maxHeight: 'min(38vh, 320px)',
+            mx: 'auto',
+          },
+        }}
+      >
         {kind === 'brute' ? (
           <>
             <BruteBattle
@@ -156,14 +179,17 @@ export default function VisualMission({
                 <Typography>3D表示を利用できません。下の通信ログで確認できます。</Typography>
               }
             />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
-              {network}
-            </Box>
+            <Typography sx={{ mt: 1, fontWeight: 'bold' }}>ブラウザ → 認証サーバー → DB</Typography>
+            <Typography variant="body2" aria-live="polite">
+              現在：{networkStatus}
+            </Typography>
           </>
         ) : kind === 'idor' ? (
           <>
             <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
           </>
         ) : kind === 'sql' ? (
           <>
@@ -173,7 +199,7 @@ export default function VisualMission({
         ) : (
           network
         )}
-        {kind === 'brute' && index >= 1 && (
+        {kind === 'brute' && index >= 0 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
             <Typography>
@@ -196,7 +222,7 @@ export default function VisualMission({
         )}
         <Typography variant="caption">青：正常 / 赤：問題 / 緑：対策済み（架空通信）</Typography>
       </Paper>
-      <Paper sx={{ p: 2 }}>
+      <Paper sx={{ p: 1.5 }}>
         <Stack spacing={1}>
           <Typography variant="h6">ミッション操作</Typography>
           <Typography>{question}</Typography>
@@ -252,6 +278,16 @@ export default function VisualMission({
           </Stack>
         </Stack>
       </Paper>
+      {kind === 'brute' && (
+        <Paper sx={{ p: 1.5 }}>
+          <Typography variant="body2">
+            DBには保存済みのパスワード情報があります。防御時も要求はサーバーに届き、6回目以降はDBへ進みません。
+          </Typography>
+          <Typography variant="body2">
+            光点は繰り返す要求の代表表示です。正確な回数は上の数値と下の通信ログに示します。
+          </Typography>
+        </Paper>
+      )}
       <Paper sx={{ p: 2, overflowWrap: 'anywhere' }}>
         <Typography variant="h6">通信ログ</Typography>
         {events.slice(0, Math.min(index + 1, events.length)).map((e, i) => (
