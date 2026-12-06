@@ -3,6 +3,7 @@ import { useProgress } from './progress';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
+import AuthenticationScene from './scenes/AuthenticationScene';
 import SqlScene from './scenes/SqlScene';
 import IdorScene from './scenes/IdorScene';
 import BruteBattle from './scenes/BruteBattle';
@@ -194,7 +195,21 @@ export default function VisualMission({
         ) : kind === 'sql' ? (
           <>
             <SqlScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">{network}</Box>
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
+          </>
+        ) : kind === 'authentication' ? (
+          <>
+            <AuthenticationScene
+              mode={actual}
+              stage={event?.stage}
+              done={done}
+              status={networkStatus}
+            />
+            <Box sx={{ height: 1, overflow: 'hidden' }} aria-hidden="true">
+              {network}
+            </Box>
           </>
         ) : (
           network
