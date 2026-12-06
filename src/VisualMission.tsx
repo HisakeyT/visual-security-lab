@@ -4,6 +4,7 @@ import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { motion, useReducedMotion } from 'motion/react';
 import Network from './graphics/Network';
 import FacilityScene from './scenes/FacilityScene';
+import AuthorizationScene from './scenes/AuthorizationScene';
 import AuthenticationScene from './scenes/AuthenticationScene';
 import SqlScene from './scenes/SqlScene';
 import IdorScene from './scenes/IdorScene';
@@ -102,7 +103,13 @@ export default function VisualMission({
     if (index + 1 >= events.length) setPlaying(false);
   }
   useEffect(() => {
-    if (!['brute', 'idor', 'authentication', 'authorization', 'sql'].includes(kind) || !playing || index < 0 || index >= events.length) return;
+    if (
+      !['brute', 'idor', 'authentication', 'authorization', 'sql'].includes(kind) ||
+      !playing ||
+      index < 0 ||
+      index >= events.length
+    )
+      return;
     const timer = window.setTimeout(
       () => {
         const next = index + 1;
@@ -187,10 +194,39 @@ export default function VisualMission({
             </Typography>
           </>
         ) : ['idor', 'authentication', 'authorization'].includes(kind) ? (
-          <FacilityScene kind={kind} mode={actual} stage={event?.stage} done={done} playing={playing} status={networkStatus} result={cases[actual].response} fallback={kind === 'idor' ? <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} /> : kind === 'authentication' ? <AuthenticationScene mode={actual} stage={event?.stage} done={done} status={networkStatus} /> : <Typography>{networkStatus}</Typography>} />
+          <FacilityScene
+            kind={kind}
+            mode={actual}
+            stage={event?.stage}
+            done={done}
+            playing={playing}
+            status={networkStatus}
+            result={cases[actual].response}
+            fallback={
+              kind === 'idor' ? (
+                <IdorScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
+              ) : kind === 'authentication' ? (
+                <AuthenticationScene
+                  mode={actual}
+                  stage={event?.stage}
+                  done={done}
+                  status={networkStatus}
+                />
+              ) : (
+                <AuthorizationScene
+                  mode={actual}
+                  stage={event?.stage}
+                  done={done}
+                  status={networkStatus}
+                />
+              )
+            }
+          />
         ) : kind === 'sql' ? (
           <SqlScene mode={actual} stage={event?.stage} done={done} status={networkStatus} />
-        ) : network}
+        ) : (
+          network
+        )}
         {kind === 'brute' && index >= 0 && (
           <Stack direction="row" flexWrap="wrap" gap={2}>
             <Typography>試行：{actual === 'normal' ? 1 : 100}回</Typography>
