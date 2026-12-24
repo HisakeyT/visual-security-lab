@@ -1,3 +1,4 @@
+import { AnalyticsConsent } from './AnalyticsConsent';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CssBaseline, ThemeProvider, createTheme } from '@mui/material';
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <App />
+      <AnalyticsConsent />
     </ThemeProvider>
   </StrictMode>,
 );
